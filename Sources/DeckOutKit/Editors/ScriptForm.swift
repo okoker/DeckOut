@@ -53,4 +53,11 @@ struct ScriptForm: Equatable {
     func settings(from values: [String]) -> String {
         values.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: ",")
     }
+
+    /// The stored settings with one field's value replaced, the others read from `settings` as they are now.
+    func updating(settings: String, index: Int, value: String) -> String {
+        var changed = values(from: settings)
+        changed[index] = value
+        return self.settings(from: changed)
+    }
 }

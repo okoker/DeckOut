@@ -98,4 +98,6 @@ import Testing
     #expect(form?.settings(from: ["London", "hours", "celsius"]) == "London,hours,celsius")
     #expect(form?.settings(from: form?.values(from: "Paris, US,days,celsius") ?? []) == "Paris, US,days,celsius")
     #expect(ScriptForm(hint: nil) == nil)
+    #expect(form?.updating(settings: "London,days,celsius", index: 1, value: "hours") == "London,hours,celsius")
+    #expect(form?.updating(settings: ",days,celsius", index: 0, value: "Paris") == "Paris,days,celsius")
 }

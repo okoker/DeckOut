@@ -100,10 +100,11 @@ struct StripEditor: View {
         if let form = ScriptForm(hint: hint) {
             let values = form.values(from: parts.settings)
             ForEach(Array(form.fields.enumerated()), id: \.offset) { index, field in
+                // Read the settings as they are now, not as they were when the form was drawn: a field just committed
+                // by losing focus must not be written back old.
                 let save = { (value: String) in
-                    var changed = values
-                    changed[index] = value
-                    model.setStripScriptSettings(form.settings(from: changed), block: control.id)
+                    let now = ScriptBlocks.split(model.stripBlock(control.id)?.script ?? "").settings
+                    model.setStripScriptSettings(form.updating(settings: now, index: index, value: value), block: control.id)
                 }
                 switch field {
                 case .text(let label):

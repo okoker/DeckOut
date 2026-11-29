@@ -1,5 +1,8 @@
 # Script Blocks — live strip blocks from a script, weather first
 
+**✅ BUILT 29/11/2026 → `docs/reference/n4.md` (Script blocks), `docs/reference/app.md` (Editing), README (The weather,
+and blocks of your own).** This design stays as the record of why.
+
 Design, approved by the owner 29/11/2026 (BL-029). Grew from the idea noted 21/11/2026; the looks were settled on the
 N4 then (20–21/11) and the weather block on 29/11. Current behaviour this changes: `docs/reference/n4.md` (Config;
 Live strip blocks), `docs/reference/app.md` (Editing).
@@ -25,7 +28,8 @@ timer and draws the block.
   turned down: new kinds are scripts (BL-029), and the weather script is the first one and the example.
 - **Settings as one plain string**, `weather:London,days,celsius`, not xbar's `<xbar.var>` tags (which xbar and
   SwiftBar both read, but fussy to write) nor a settings file beside each script (two files to keep in step).
-  People will copy the script: it has to stay simple.
+  People will copy the script: it has to stay simple. Stored as one string, filled in through a small form (owner, at
+  the deck check, 29/11/2026: a single comma-separated field was a misreading of "comma delimited").
 - **Output as text lines with `| key=value` add-ons** (the style already agreed, `| color=red`), not JSON (awkward
   from a shell script).
 - **A tap opens the city's BBC Weather page**, not BBC's search page (an extra click every time) nor a check of the
@@ -41,11 +45,12 @@ timer and draws the block.
   (`s`/`m`/`h`; none or invalid: every minute; nothing shorter than a minute). The config names it by "weather", so
   changing the interval in the file name doesn't break a block.
 - **Running:** the file itself (executable, with a `#!` line), with the login-shell environment `shell:` actions get,
-  in `blocks/`, cut off at 30 s (`ProcessRunner`). The next run is timed from the end of the last, so runs never
-  overlap.
+  cut off at 30 s (`ProcessRunner`). The next run is timed from the end of the last, so runs never
+  overlap. It runs in the agent's own working folder, not `blocks/`: `ProcessRunner` has no working-folder option and
+  changing the shared runner wasn't worth it; a script that needs its folder finds it with `${0:A:h}`.
 - **Settings:** the text after the colon, as the script's one argument (`$1` = `London,days,celsius`); the script
-  splits it. The script's first comment line after `#!` says what goes in (`# City,days|hours,celsius|fahrenheit`), and
-  the app shows that line under the field as a hint.
+  splits it. The script's first comment line after `#!` lists what goes in (`# City,days|hours,celsius|fahrenheit`), and
+  the app builds its form from that line (see The app).
 - **Output, text:** the first two non-empty lines, ANSI codes removed, spaces trimmed. Line 1 large (bold rounded
   system font, 38 pt, 34 pt with a line 2, shrunk to fit 160 px down to 16 pt, then cut with "…"); line 2 optional
   (semibold 16 pt down to 11 pt, grey `0x8E8E93`); a label at the bottom from the name ("WEATHER"; semibold 12 pt,
@@ -57,7 +62,8 @@ timer and draws the block.
   mock A: 2 px margin and gaps, 7 px corners, one gradient across the cards (`0x22ACD8` → `0x1B8ED2` → `0x1E82D0`), a
   soft white gloss fading down from the top (12 % → 0), white text; `top=` 26 pt at 76 % of the height, the figure
   25 pt bold at 44 %, `label=` 12 pt heavy at 15 %. No label from the name in this layout.
-- **Link:** the first `href=<url>` on any line is the block's link. A tap opens it, unless the block has its own Tap.
+- **Link:** the first `href=<url>` on any line is the block's link. A tap opens it, unless the block has its own Tap
+  (a tap that can't run, like a keyboard shortcut never recorded, counts as none).
 - **Unknown add-ons** are ignored (a typo gives plain text, not a failure).
 - **A run fails** when the script exits non-zero, prints nothing, is cut off, or can't be started.
 
@@ -84,13 +90,15 @@ timer and draws the block.
 
 ## The app
 - The Shows menu lists the scripts in `blocks/` under the built-in kinds ("Weather" from `weather.10m.sh`), read
-  each time the menu opens.
-- A script block has one Settings field with the script's hint line under it, the deck's image of the block, and
-  Make Executable when the script isn't executable.
+  when the block's editor draws.
+- A script block shows a small form built from the script's hint line: a part with `|` becomes radio buttons (the
+  first is the default), any other part a text field; the values are stored as one comma-separated string. A script
+  without the line gets one text field. Also the deck's image of the block, the script's problem (the agent's
+  refusal, or not executable), and Make Executable when the script passes the checks but isn't executable.
 - Config: a strip block `"type": "script", "script": "weather:London,days,celsius"`, plus the usual tap `action` and
   `step`. The app's model carries `script`, so a save never drops it (a test holds it down).
 
-## The weather script (`weather.10m.sh`, about 40 lines)
+## The weather script (`weather.10m.sh`, about 80 lines: every value is checked before use)
 - zsh, `curl` and macOS's own `plutil` (macOS 12 and later), nothing to install. Credit in the script and the README:
   "Weather data by Open-Meteo.com" (CC BY 4.0; free for non-commercial use, under 10,000 calls a day; two calls a run).
 - Settings: the words `days`, `hours`, `celsius`, `fahrenheit` (any case, anywhere); the rest, joined back with

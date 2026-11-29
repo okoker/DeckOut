@@ -30,13 +30,15 @@
 ### What's next
 1. Owner: New Preset on the N4 gives the baseline (delete it after); a keyboard-shortcut key still works
    (Accessibility after the re-register).
-2. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call, BL-029.
+2. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call.
+3. Script blocks (BL-029) built on `script-blocks` (29/11/2026): merge and push with a release; a signed build for this Mac.
 
 ## Current Status
 DeckOut 2.2.0 (Developer ID signed, notarised, released 26/11/2026; 2.1.0 earlier the same day, 2.0.0 on 21/11/2026)
 drives the TreasLin N3 and the MiraBox N4 from `/Applications` through its own agent, with its settings in
 `~/.deckout`; DeckOut Dev is removed and the 1.0 hand install retired. Tested on macOS 15
 on this Mac; the owner's second Mac (macOS 26) is next.
+29/11/2026 — Script blocks on `script-blocks` (b275688..0026e31, not merged, not released): `swift test` 294/294, watched twice (292, 293 before the last fixes); deck check with the owner on DeckOut Dev: the weather script copied in at start, London days (three cards like mock A), London °F, Istanbul hours, no city → test card, Hello (text), Flaky grey after its flag then the test card after a restart, a tap opening BBC Weather, the settings form; `weather.10m.sh "Paris, US"` live → Paris, Texas (4717560). DeckOut Dev removed afterwards (its window crashed once on the deleted bundle: the quit missed it).
 26/11/2026 — m1ddc 1.3.3 (BL-040) on `main` (not released): `make app` (build 261126.231411) built it with `-Werror`, T-107 OK; `swift test` 268/268, watched; LG pair at 85 %, back-to-back brightness reads: 1.3.3 599 of 600 right, none wrong, 1 failed with "Could not find a suitable external display." (exit 1; that lookup is 1.3.1's code, unchanged), the installed patched 1.3.1 400 of 400 right; `get input-alt` "no valid reply" (exit 1). Not checked: the About tab on screen.
 26/11/2026 — N4 baseline gains block 4 volume, on `main` (not built, not released): `swift test` 268/268, watched; T-211 and T-220 failed first (block 4 empty), T-220's first edit moved to block 3 (block 4 is now the baseline's).
 26/11/2026 — 2.2.0 on this Mac (owner, from the download): Finder's Replace refused while the 2.1.0 agent ran ("DeckOut.app is in use"; a kill would be undone by `KeepAlive`); Stop and Remove, Replace, open, Start Again: the agent came up at 20:40:25 from `/Applications` (runs 1) and drew 14 of 14 and 6 of 6; the first save (a swipe) kept `config.json.before-2.2` (10,130 bytes, the 18:46 file), and the new file equals it with the deck-level knobs moved into every preset (checked by a script); swipes switch Default ↔ Server. On the way, Spotlight opened DeckOut Dev and its sample read as "configs gone"; DeckOut Dev then removed. Not checked: New Preset in the real app; Accessibility after the re-register.
@@ -45,9 +47,6 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 26/11/2026 — Knob lists on `knob-lists` (c766780..533491a): `swift test` 265/265 (242 + new T-195–T-217), watched; each new behaviour test failed first (T-201 on the missing copy, T-215 on the missing block image, T-217 on no push after a reload, the rest on the missing API); `make app` (build 261126.174339) passed T-107. Review fixes (2540305): `swift test` 267/267 (new T-218, T-219, both failed first: the deck jumped back to item 3, the item editor kept its identity). Not run: DeckOut Dev on the decks (Task 9).
 26/11/2026 — Release 2.1.0 from da7f66b: `swift test` 242/242, watched; `make app` and `make app VARIANT=release` OK; `make signed VARIANT=release` (build 261126.124509), T-193 OK on the Developer ID build, `spctl` "Unnotarized Developer ID" before notarising; `make notarize` Accepted, stapled, `source=Notarized Developer ID`, sha256 cc4c07ac…; v2.1.0 published (no candidate), downloaded back: same sha256, accepted with the quarantine flag set. This Mac: dry run first (13 paths under `/.config/vsd/`, 22 image paths, none missing), then `~/.config/vsd` → `~/.deckout`, paths rewritten (0 `vsd` left, all 22 present, 0600), `/Applications/DeckOut.app` replaced from the image while the 2.0.0 agent ran (same designated requirement), app opened: the agent restarted on 2.1.0 about a second later (launchd runs 1 → 2, last exit 0, the same pid 2 minutes on), read `~/.deckout` and drew 6 of 6 and 14 of 14 with the lock photo from the new folder; BTM showed the item "enabled, allowed". AMFI's "Constraint not matched" logged at the same second is unrelated (15 times in 3 hours, before and after). Owner, after: "all working as intended".
 26/11/2026 — Settings folder `~/.deckout`, per-DeckOut reload name, 1.0 names, on `main`: `swift test` 242/242 (new T-194), watched; T-194, T-095, T-097 and T-073 failed first against stubs keeping the old names; no `~/.deckout` or `~/.deckout-dev` appeared during the run; `make app` (build 261126.070211) passed T-107, its `DeckOutAgent --post-reload` posted `io.github.okoker.deckout.dev.agent.reload` (the bare `.build` binary: `io.github.okoker.deckout.reload`), and `strings` finds no `streamdeck` or `config/vsd` in the agent; the "stopped" screen's snapshot reads "~/.deckout". Not run: DeckOut Dev installed (the decks stayed on 2.0.0).
-21/11/2026 — Phase 7 release on `main`: `make signed VARIANT=release` at ad0cc56 (build 261121.185529), T-193 passing on the real Developer ID build; `make notarize` Accepted in under a minute (HTTP 403 before, until the company team's new agreement was accepted), stapled, `source=Notarized Developer ID`; v2.0.0-rc.1, then v2.0.0 published (sha256 fba1b450…, downloaded back and matched). Owner session moving the decks: Stop and Remove of DeckOut Dev, `make uninstall-dev`, config + 10 icons into `~/.config/vsd` (0 `vsd-dev` mentions, all 20 image paths present), a browser download opened inside the disk image asked to be moved, installed it ran first time (launchd runs = 1, no Constraint lines), 14/14 and 6/6 screens drawn, one Login Items entry, Accessibility via Allow…, the iTerm2 / Chrome-profile / Desktop `osascript` keys asked once per app and then worked, lock photo and swipe fine; an ad hoc XPC client got no reply. Not run: macOS 26 and 27, the bin-while-registered removal.
-21/11/2026 — Phase 7, two review minors on `main`: `make -n signed` showed the last disk image deleted only after signing, and a padded `SIGN_ID` reaching `codesign` with its spaces; both checks now pass (image deleted before the build, `SIGN_ID` and `NOTARY_PROFILE` trimmed), and a blank `SIGN_ID` is refused as unset (run only with uncommitted changes, so it stopped before `codesign`); the other refusals unchanged. Nothing built or signed.
-21/11/2026 — Phase 7 Task 1 on `main` (signing targets, nothing signed with a certificate): `make app VARIANT=release` failed first at the new Apple Events usage-text check, passes after; T-193 `check-bundle.sh --signed` on the ad hoc release build fails with "not signed with a Developer ID (ad hoc)" while the plain check passes; its parsing read against a scratch ad hoc copy signed with the runtime and the entitlements (the runtime pattern fixed to take `(adhoc,runtime)`); refusals run for real (dev variant, no `SIGN_ID`, uncommitted tree, no `NOTARY_PROFILE`); `make -n signed` signs inside out; a probe disk image built the same way (3.2 MB) mounted with DeckOut.app beside an Applications link, the app inside passing T-107; `make app` (dev) OK; `swift test` 241/241, watched. `make uninstall-dev` only dry-run (`make -n`): DeckOut Dev runs the decks until Task 5. Review fixes: in a scratch harness (fake home, stand-in `launchctl`/`tccutil`), `uninstall-dev` deleted the app while the agent stayed registered, and now refuses and keeps it; with a stand-in `codesign`, T-193 passed a signature lacking the Developer ID marks, and now fails it (the requirement parses in real `codesign`); `swift test` 241/241 again. Two release builds of the same code give the same agent CDHash.
 20/11/2026 — Pushed d215e87..ffc7631 (BL-031, BL-022, BL-015, BL-007, BL-018 + BL-023); `make install-dev` (build 261120.165253) after backing up `~/.config/vsd-dev` to `~/.config/vsd-dev.bak-2026-11-20`; one `--snapshot` run: "removed 31 unused icon files", exactly the 31 a separate grep over the backup predicted (4 named by the config kept, `config.json` unchanged, nothing else touched); KI-008 on the restart, registered again; the agent drew 14 of 14 and 6 of 6 with no warnings; window "Deck controller running", the N3's six icons drawn. Not checked yet: the clicks for BL-031, BL-022, BL-015, BL-007 (owner).
 20/11/2026 — BL-018 + BL-023 on `main`: `swift test` 237/237 (new T-186–T-188), watched; T-186 and T-188 failed first against do-nothing stubs; with the code in, each of six guards taken out in turn failed a test (config check, unreadable file, links, subfolders, undo history, once per run), sources restored byte for byte. Not installed; not checked: the start-up log line and the icons folder after a real launch (owner). Phase 7 must rewrite `vsd-dev` paths (Release gotchas).
 20/11/2026 — BL-007 on `main`: `swift test` 234/234 (new T-185), watched; T-185 failed first (the N3's JPEG of a 2:1 icon filled 72 × 73, the square), and again with the old drawing put back after the fix. Square icons draw as before (a square fitted in a square is the same square). Not installed; not checked: a non-square icon on the real N3 (owner).
@@ -67,6 +66,26 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 - Phase 7 close-out: the second-Mac install (macOS 26), then the README's tested versions. Backlog: `docs/BACKLOG.md`.
 
 ## Completed
+
+### 29/11/2026 — An N4 strip block can show a script's output; the weather is the first, with a form for city, days or hours, °C or °F
+- **Reference:** `docs/design/script_blocks.md` (✅ BUILT), `docs/reference/n4.md` (Script blocks), `docs/reference/app.md`
+  (Editing), README (The weather, and blocks of your own); plan `docs/superpowers/plans/2026-11-29-script-blocks-weather.md`
+  (gitignored); T-221–T-246; BL-029 (done).
+- **For a person:** in a strip block's Shows menu, Weather: City, Days/Hours, Celsius/Fahrenheit. Three blue cards like
+  the mock (today and the next two days' highs, or now and the next two hours); grey when offline after a good
+  reading; a TV test card when it never worked; a tap opens the city's BBC Weather page. Several blocks, several cities.
+  Anyone can add a script to `~/.deckout/blocks/` (`name.10m.sh`, settings as `$1`, line 2 lists them for the form).
+  DeckOut itself still only pings; the weather script asks open-meteo.com every 10 minutes. Not released: 2.2.0 can't
+  read a config with a script block (README Updating says what to do before going back).
+- **Decision (owner, 29/11/2026):** scripts, not weather built into the app (BL-029); weather ships as the first script
+  and the example to copy, kept simple; settings stored as one comma-separated string, entered through a form (radio
+  buttons for the choices); no city name on the cards (mock A); always the BBC city page (small towns: set your own
+  Tap); grey for offline. (CL calls:) scripts run in the agent's working folder, not `blocks/`; shipped scripts are
+  replaced only by a higher `# version:`; a tap that can't run counts as no tap.
+- **Checked:** run line above. Built in 8 reviewed tasks by subagents; an opus whole-branch review ("with fixes": no
+  critical) and one fix wave; a Task 3 agent's `git stash` popped an old stash into the tree, cleaned up at the
+  owner's word (the stash kept). Left: the merge and push (with a release, so GitHub's README matches the download),
+  a signed build for this Mac.
 
 ### 26/11/2026 — DeckOut carries m1ddc 1.3.3 as released; its read fix is upstream now, so no patch of our own
 - **Reference:** `Vendor/m1ddc/README.md`, `docs/REQUIREMENTS.md` (Known DDC/CI quirks; Dependency),
@@ -127,22 +146,6 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 - **Decision (owner, 26/11/2026, release):** "build and replace everywhere": this Mac and GitHub Releases, signed
   and notarised at the owner's word; 2.1.0, as the settings location changes.
 - **Checked:** the two 26/11 run lines above: the build, then the release and this Mac's update.
-
-### 21/11/2026 — DeckOut 2.0.0 is out: one signed, notarised download, and the owner's decks run on it
-- **Reference:** `docs/reference/app.md` (Signing and release; Debug builds), `README.md`; plan
-  `docs/superpowers/plans/2026-11-21-deckout-phase-7-release.md`; T-193; BL-039; KI-015–KI-017.
-- **For a person:** a friend downloads `DeckOut-2.0.0.dmg` from GitHub Releases, drags DeckOut to Applications and
-  opens it with only macOS's usual "downloaded from the internet" question. The README explains installing,
-  permissions (Accessibility, not Input Monitoring as 1.0 said), coming from 1.0, updating and removing. Keys that
-  drive other apps through `osascript` still work under the signed build: macOS asks once per app.
-- **Decision (owner, 21/11/2026):** a disk image, not a zip; candidates as public pre-releases; test on macOS 15 and
-  26, then release ("dont overcomplicate a pet project"), publishing before the 26 install; DeckOut Dev removed
-  everywhere, back only for a dev session; the signed update test waits for the first release that changes the
-  agent (BL-039: builds of the same code give an identical agent); rollback copies kept a week.
-- **Checked:** run line above. A fresh opus review of the signing targets: two important fixes made test-first
-  (`uninstall-dev` with the agent still registered; T-193 passing any team's signature), two minors fixed at the
-  owner's word, the rest in the ledger. Seen on the decks: after Stop and Remove the N3 keeps its last pictures
-  (KI-015); the downloaded agent plist carries the quarantine flag (KI-016, macOS 27).
 
 ## History
 Older work: `old_progress/README.md`.

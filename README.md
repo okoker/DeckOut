@@ -122,7 +122,7 @@ those.
 
 Weather is a script, and you can write your own. A block runs any executable file in `~/.deckout/blocks/` named like
 `name.10m.sh` (the `10m` is how often it runs: seconds, minutes or hours, never under a minute). It gets the block's
-settings as `$1` and prints what the block should show:
+settings as `$1` and prints what the block should show. Line 2 of the script lists its settings, like `# City,days|hours`: words joined by `|` become choices, other words text fields, and DeckOut stores the answers as one comma-separated value passed as `$1`.
 - **Lines of text**, one per line, the first two shown: `Backup done | color=red`. Colours: red, amber or green;
   no colour is white.
 - **Columns**, up to four, drawn as cards: `12° | top=🌦️ label=SUN`. The figure is the text, `top=` sits above it and

@@ -156,8 +156,10 @@ the job definition it registered: a changed plist needs a new label.
   176 × 112, text sizes scaled to the shorter side, with the block's own `tile`), Internet latency (host, trimmed —
   an emptied field saves the default its placeholder shows, `one.one.one.one`; arrow threshold in ms, red after s),
   CPU and memory, Volume, one of the scripts in the blocks folder (`blocks` beside the config; listed by title, and the
-  block's own script as "<Title> (missing)" when it isn't there), or Nothing. A script block has one Settings field
-  (the text after the script's name, `name:settings`; its placeholder and a note under it are the script's own hint),
+  block's own script as "<Title> (missing)" when it isn't there), or Nothing. A script block shows a small form built from
+  the script's hint line (line 2): a word joined by `|` is radio buttons (first is the default), any other word a text
+  field with that label; the answers are saved in the hint's order as the text after the script's name,
+  `name:settings`, comma-separated (a script with no hint line keeps one Settings field),
   a note saying which file it runs from and how often, and Make Executable when the file isn't executable; a script
   that isn't in the folder or isn't executable marks the block, with its message under Shows (the Tap section only ever speaks of the tap). The two are independent, except that a block showing an app's own icon follows
   its tap to another app, as a key does, in the same undo step (your image, text or symbol stays). Setting a tap

@@ -97,10 +97,34 @@ struct StripEditor: View {
         let parts = ScriptBlocks.split(block?.script ?? "")
         let file = model.scripts().first { $0.name == parts.name }
         let hint = file.flatMap { ScriptBlocks.hint(path: $0.path) }
-        FieldRow("Settings") {
-            CommitTextField(value: parts.settings, placeholder: hint ?? "") { model.setStripScriptSettings($0, block: control.id) }
+        if let form = ScriptForm(hint: hint) {
+            let values = form.values(from: parts.settings)
+            ForEach(Array(form.fields.enumerated()), id: \.offset) { index, field in
+                let save = { (value: String) in
+                    var changed = values
+                    changed[index] = value
+                    model.setStripScriptSettings(form.settings(from: changed), block: control.id)
+                }
+                switch field {
+                case .text(let label):
+                    FieldRow(label) { CommitTextField(value: values[index], placeholder: "", commit: save) }
+                case .choice(let options):
+                    FieldRow("") {
+                        Picker("", selection: Binding(get: { values[index] }, set: save)) {
+                            ForEach(options, id: \.self) { Text($0.capitalized).tag($0) }
+                        }
+                        .pickerStyle(.radioGroup)
+                        .horizontalRadioGroupLayout()
+                        .labelsHidden()
+                    }
+                }
+            }
+        } else {
+            FieldRow("Settings") {
+                CommitTextField(value: parts.settings, placeholder: hint ?? "") { model.setStripScriptSettings($0, block: control.id) }
+            }
+            if let hint { FieldNote(text: hint) }
         }
-        if let hint { FieldNote(text: hint) }
         if let file {
             FieldNote(text: "From blocks/\((file.path as NSString).lastPathComponent), every \(Self.every(file.interval)).")
             if let problem = model.scriptProblem(control.id) {

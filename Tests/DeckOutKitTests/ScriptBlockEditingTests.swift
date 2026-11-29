@@ -88,3 +88,14 @@ import Testing
     #expect(model.scriptProblem("2") == "The script isn't in the blocks folder")
     #expect(model.markedControls == ["2"])
 }
+
+@Test func aScriptsHintLineBecomesAFormAndBack() {   // T-246
+    let form = ScriptForm(hint: "City,days|hours,celsius|fahrenheit")
+    #expect(form?.fields == [.text("City"), .choice(["days", "hours"]), .choice(["celsius", "fahrenheit"])])
+    #expect(form?.values(from: "Paris, US,hours,FAHRENHEIT") == ["Paris, US", "hours", "fahrenheit"])
+    #expect(form?.values(from: "") == ["", "days", "celsius"])
+    #expect(form?.values(from: "london") == ["london", "days", "celsius"])
+    #expect(form?.settings(from: ["London", "hours", "celsius"]) == "London,hours,celsius")
+    #expect(form?.settings(from: form?.values(from: "Paris, US,days,celsius") ?? []) == "Paris, US,days,celsius")
+    #expect(ScriptForm(hint: nil) == nil)
+}

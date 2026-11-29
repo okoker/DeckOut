@@ -250,6 +250,7 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-243 | `ScriptBlockEditingTests/scriptBlockProblems` | A script block whose file isn't in the blocks folder, or isn't executable, gets that message from `scriptProblems`, apart from the tap and icon check: a block with both a missing app and a missing script gets each from its own source; the agent's own refusals (a symlink, writable by group or others) show with their message, and Make Executable is offered only for a script that passes them, never for a symlink (which is left alone) |
 | T-244 | `ScriptBlockEditingTests/aScriptOnlyProblemStillMarksTheBlock` | A block whose only problem is its script is not in `problems` but is in the marked controls, so the drawing still marks it |
 | T-245 | `ScriptBlockEditingTests/theEveryNoteReadsWholeMinutesAndOddSeconds` | The editor's "every …" note says minute, N minutes, hour, N hours, and N seconds when the interval isn't a whole number of minutes |
+| T-246 | `ScriptBlockEditingTests/aScriptsHintLineBecomesAFormAndBack` | A script's hint line gives text fields and radio choices; stored settings read back into the form (any case, extra words kept in a single text field) and write out in the hint's order |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

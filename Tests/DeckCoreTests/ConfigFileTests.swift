@@ -135,3 +135,25 @@ private let sample = AppConfig(
     #expect(try ConfigFile.load(at: path).get() == sample)
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder).sorted() == ["config.json"])
 }
+
+@Test func scriptFilesAreCheckedLikeTheConfig() throws {            // T-225
+    let folder = try freshFolder()
+    let script0755 = folder + "/a.sh", script0775 = folder + "/b.sh", link = folder + "/c.sh"
+    let dir0700 = folder + "/d700", dir0777 = folder + "/d777", config0666 = folder + "/c.json"
+    try write("#!/bin/zsh\n", to: script0755, mode: 0o755)
+    try write("#!/bin/zsh\n", to: script0775, mode: 0o775)
+    try write("{}", to: config0666, mode: 0o666)
+    #expect(symlink(script0755, link) == 0)
+    for (dir, m) in [(dir0700, mode_t(0o700)), (dir0777, mode_t(0o777))] {
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: false)
+        #expect(chmod(dir, m) == 0)
+    }
+    #expect(ConfigFile.securityProblem(at: script0755, as: .script) == nil)
+    #expect(ConfigFile.securityProblem(at: script0775, as: .script)?.contains("chmod 755") == true)
+    #expect(ConfigFile.securityProblem(at: link, as: .script)?.contains("symlink") == true)
+    #expect(ConfigFile.securityProblem(at: dir0700, as: .folder) == nil)
+    #expect(ConfigFile.securityProblem(at: dir0777, as: .folder)?.contains("chmod 700") == true)
+    #expect(ConfigFile.securityProblem(at: script0755, as: .folder)?.contains("not a folder") == true)
+    #expect(ConfigFile.securityProblem(at: dir0700, as: .script) != nil)
+    #expect(ConfigFile.securityProblem(at: config0666)?.hasSuffix("run chmod 600 \(config0666)") == true)   // unchanged
+}

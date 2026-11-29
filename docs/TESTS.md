@@ -227,6 +227,9 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-220 | `PresetTests/aFreshN4StartsFromTheBaseline` | An N4 the app sets up for the first time gets the baseline as its "Default", kept beside the first edit; an N4 already in the file is never touched, even one with blank presets; the N3's first preset stays blank |
 | T-221 | `ConfigTests/scriptBlockRoundTrips` | A `script` strip block keeps its `script` value through load and save, only script blocks write it, and the value splits at its first colon into the script's name and settings |
 | T-222 | `LayoutPlanTests/scriptBlocksAreLiveSlots` | A script block with a script named is a live slot of its own; one with a blank script is black |
+| T-223 | `ScriptBlocksTests/scriptFilesAreReadFromTheirNames` | A script's interval comes from `name.<n>{s,m,h}.<ext>` (none or invalid: a minute; never under a minute); the blocks folder sits beside the config; the list skips hidden files and folders, the first file of a name wins, a missing folder gives none; the hint (line 2) and the version line are read; labels and titles are made from the name |
+| T-224 | `ScriptBlocksTests/shippedScriptsAreCopiedAndUpdated` | Shipped scripts are copied into a missing blocks folder (0700, scripts 0755); an older installed one is replaced by the shipped file under its name; the same version, or the person's own script with no version line, is kept; other scripts are never touched; a deleted shipped script comes back; nothing changed logs nothing |
+| T-225 | `ConfigFileTests/scriptFilesAreCheckedLikeTheConfig` | A script or the blocks folder is refused when writable by others, a symlink, of the wrong kind or owned by someone else, naming the chmod fix; the config's own messages are unchanged |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

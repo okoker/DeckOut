@@ -7,6 +7,9 @@ import Foundation
 /// `rename`), at mode 0600, and the first save keeps the file as it was in `<path>.before-app`, because the
 /// v1.0.0 daemon can't read the preset format and rolling back needs the old file; likewise `<path>.before-2.2` for
 /// 2.1.0, which can't read knobs in presets.
+/// What a path is checked as: the config, a script in the blocks folder, or the blocks folder itself.
+public enum SecuredFile { case config, script, folder }
+
 public enum ConfigFile {
 
     /// The copy the first save by 2.2 keeps of the file as it was (`<path>.before-2.2`): 2.1.0 can't read knobs in
@@ -55,21 +58,23 @@ public enum ConfigFile {
         return paths.first(where: exists) ?? paths[0]
     }
 
-    /// Why the file at `path` must not be read, or nil when it is safe. `lstat`, so a symlink is seen as one.
-    public static func securityProblem(at path: String) -> String? {
+    /// Why the file at `path` must not be read (or used, for a script or the blocks folder), or nil when it is safe.
+    /// `lstat`, so a symlink is seen as one. A folder wants a directory; the others a regular file.
+    public static func securityProblem(at path: String, as kind: SecuredFile = .config) -> String? {
         var st = stat()
         guard lstat(path, &st) == 0 else { return "cannot read \(path): \(String(cString: strerror(errno)))" }
-        switch st.st_mode & S_IFMT {
-        case S_IFLNK: return "\(path) is a symlink; use a regular file"
-        case S_IFREG: break
-        default: return "\(path) is not a regular file"
+        switch (st.st_mode & S_IFMT, kind) {
+        case (S_IFLNK, _): return "\(path) is a symlink; use a regular \(kind == .folder ? "folder" : "file")"
+        case (S_IFREG, .config), (S_IFREG, .script), (S_IFDIR, .folder): break
+        default: return kind == .folder ? "\(path) is not a folder" : "\(path) is not a regular file"
         }
         if st.st_uid != getuid() {
             return "\(path) is owned by uid \(st.st_uid), not by you (uid \(getuid()))"
         }
         let posix = st.st_mode & 0o777
         if posix & 0o022 != 0 {
-            return "\(path) is writable by other users (mode \(String(posix, radix: 8))); run chmod 600 \(path)"
+            let fix = kind == .config ? "600" : kind == .script ? "755" : "700"
+            return "\(path) is writable by other users (mode \(String(posix, radix: 8))); run chmod \(fix) \(path)"
         }
         return nil
     }

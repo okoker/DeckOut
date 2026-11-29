@@ -283,6 +283,32 @@ extension AppModel {
         }
     }
 
+    /// The scripts in the blocks folder beside the config, read now.
+    public func scripts() -> [ScriptFile] {
+        guard let store else { return [] }
+        return ScriptBlocks.list(in: ScriptBlocks.folder(forConfig: store.path))
+    }
+
+    /// Makes the block show a script, keeping its tap. The settings stay when it is the same script, else none.
+    public func setStripScript(_ name: String, block id: String) {
+        store?.change("Change Strip Block") { config in
+            let old = config.stripBlock(id)
+            let same = old?.script.map { ScriptBlocks.split($0).name == name } ?? false
+            config.setStripBlock(id, StripBlockConfig(type: .script, action: old?.action, step: old?.step,
+                                                      script: same ? old?.script : name))
+        }
+    }
+
+    /// A script block's settings, as typed (trimmed). Emptied, the block's value is the bare script name.
+    public func setStripScriptSettings(_ settings: String, block id: String) {
+        let settings = settings.trimmingCharacters(in: .whitespacesAndNewlines)
+        editStripBlock(id) { block in
+            guard let script = block.script else { return }
+            let name = ScriptBlocks.split(script).name
+            block.script = settings.isEmpty ? name : name + ":" + settings
+        }
+    }
+
     public func editStripBlock(_ id: String, _ name: String = "Change Strip Block", _ edit: @escaping (inout StripBlockConfig) -> Void) {
         store?.change(name) { config in
             var block = config.stripBlock(id) ?? StripBlockConfig(type: .empty)
@@ -340,7 +366,7 @@ extension AppModel {
     /// Controls on the deck on screen whose files are gone (or whose script can't run).
     public var problems: [String: String] {
         guard let shown, let config else { return [:] }
-        return MissingFiles.check(config, deck: shown)
+        return MissingFiles.check(config, deck: shown, scripts: scripts())
     }
 
     public func makeExecutable(_ path: String) {

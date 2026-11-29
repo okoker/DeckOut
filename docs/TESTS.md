@@ -246,6 +246,8 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-239 | `WeatherScriptTests/weatherSettingsWords` | The words days, hours, celsius and fahrenheit work in any case and order, and the rest, commas kept ("Paris, US", "São Paulo"), is the city sent to the geocoder; days and Celsius are the defaults |
 | T-240 | `WeatherScriptTests/weatherFailsWithoutAPlace` | No city makes the script fail before any request; a city the geocoder doesn't know, or a failed request, fails it with nothing printed |
 | T-241 | `WeatherScriptTests/weatherFailsOnAnAnswerWithMissingOrOddValues` | A forecast with a temperature missing or not a number, and a geocoding answer with no id or an id that isn't digits, each end the run with a failure and nothing printed |
+| T-242 | `ScriptBlockEditingTests/aScriptBlockKeepsItsScriptThroughEdits` | Choosing a script keeps the block's tap; the settings are trimmed and an empty field leaves the bare name; every save keeps the script; the same script keeps its settings, another type drops it; `scripts()` reads the folder beside the config; script blocks count as live blocks |
+| T-243 | `ScriptBlockEditingTests/scriptBlockProblems` | A script block whose file isn't in the blocks folder, or isn't executable, is marked with those words; an executable one isn't |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

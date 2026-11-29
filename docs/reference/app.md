@@ -155,7 +155,11 @@ the job definition it registered: a changed plist needs a new label.
   [App | Image | Text | Library], App only for an Open App tap; text and symbols drawn at 352 × 224, 2× the block's
   176 × 112, text sizes scaled to the shorter side, with the block's own `tile`), Internet latency (host, trimmed —
   an emptied field saves the default its placeholder shows, `one.one.one.one`; arrow threshold in ms, red after s),
-  CPU and memory, Volume, or Nothing. The two are independent, except that a block showing an app's own icon follows
+  CPU and memory, Volume, one of the scripts in the blocks folder (`blocks` beside the config; listed by title, and the
+  block's own script as "<Title> (missing)" when it isn't there), or Nothing. A script block has one Settings field
+  (the text after the script's name, `name:settings`; its placeholder and a note under it are the script's own hint),
+  a note saying which file it runs from and how often, and Make Executable when the file isn't executable; a script
+  that isn't in the folder or isn't executable marks the block. The two are independent, except that a block showing an app's own icon follows
   its tap to another app, as a key does, in the same undo step (your image, text or symbol stays). Setting a tap
   never puts an image on a block (a new block stays blank until its image is picked, a live reading stays); a live
   reading drops the image.

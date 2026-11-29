@@ -450,12 +450,17 @@ public final class AppModel: ObservableObject {
         staticImages = images
     }
 
+    /// Strip blocks that draw a live reading (internet, load, volume, script); the drawing shows what the agent sends.
+    static func liveBlocks(_ strip: [String: StripBlockConfig]) -> Set<String> {
+        Set(strip.filter { [.internet, .load, .volume, .script].contains($0.value.type) }.keys)
+    }
+
     /// What the drawing shows: keys and pictures, with the live blocks on top, and above each list knob its pick as
     /// the deck shows it (the agent's `livePicks`; the first item until it says, or when the list no longer reaches
     /// that far), whatever the block's own setting.
     public var images: [String: CGImage] {
         guard shown == .n4 else { return staticImages }
-        let liveBlocks = Set((config?.n4?.strip ?? [:]).filter { [.internet, .load, .volume].contains($0.value.type) }.keys)
+        let liveBlocks = Self.liveBlocks(config?.n4?.strip ?? [:])
         var shownImages = staticImages.merging(liveImages.filter { liveBlocks.contains($0.key) }) { _, live in live }
         for (knob, settings) in config?.n4?.knobs ?? [:] {
             guard let list = settings.list else { continue }

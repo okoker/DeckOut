@@ -46,14 +46,26 @@ struct StripEditor: View {
             if tap.needsAccessibility { AccessibilityBanner(model: model) }
             Divider().padding(.vertical, 2)
             FieldRow("Shows") {
-                Picker("", selection: Binding(get: { type }, set: { model.setStripType($0, block: control.id) })) {
-                    Text("An image").tag(StripBlockType.picture)
+                let scripts = model.scripts()
+                let own = block?.script.map { ScriptBlocks.split($0).name }
+                Picker("", selection: Binding(get: { own.map(ShowsChoice.script) ?? .type(type) }, set: { choice in
+                    switch choice {
+                    case .type(let type): model.setStripType(type, block: control.id)
+                    case .script(let name): model.setStripScript(name, block: control.id)
+                    }
+                })) {
+                    Text("An image").tag(ShowsChoice.type(.picture))
                     Divider()
-                    Text("Internet latency").tag(StripBlockType.internet)
-                    Text("CPU and memory").tag(StripBlockType.load)
-                    Text("Volume").tag(StripBlockType.volume)
+                    Text("Internet latency").tag(ShowsChoice.type(.internet))
+                    Text("CPU and memory").tag(ShowsChoice.type(.load))
+                    Text("Volume").tag(ShowsChoice.type(.volume))
                     Divider()
-                    Text("Nothing").tag(StripBlockType.empty)
+                    ForEach(scripts, id: \.name) { Text(ScriptBlocks.title($0.name)).tag(ShowsChoice.script($0.name)) }
+                    if let own, !scripts.contains(where: { $0.name == own }) {
+                        Text("\(ScriptBlocks.title(own)) (missing)").tag(ShowsChoice.script(own))
+                    }
+                    if !scripts.isEmpty || own != nil { Divider() }
+                    Text("Nothing").tag(ShowsChoice.type(.empty))
                 }
                 .labelsHidden()
             }
@@ -65,7 +77,7 @@ struct StripEditor: View {
                         setTile: { model.setStripTile($0, block: control.id) })
             case .load: FieldNote(text: "CPU use and memory, every few seconds; red when the Mac is short of memory.")
             case .volume: FieldNote(text: "The Mac's volume, as it changes.")
-            case .script: EmptyView()
+            case .script: scriptFields(block)
             case .empty: EmptyView()
             }
             Divider().padding(.vertical, 2)
@@ -76,6 +88,39 @@ struct StripEditor: View {
                 .foregroundStyle(Color(rgb: 0xFF3B30))
                 .disabled(block == nil)
         }
+    }
+
+    /// A script block: the settings the script takes (its own hint says which), when it runs, and the fix when it
+    /// isn't executable.
+    @ViewBuilder
+    private func scriptFields(_ block: StripBlockConfig?) -> some View {
+        let parts = ScriptBlocks.split(block?.script ?? "")
+        let file = model.scripts().first { $0.name == parts.name }
+        let hint = file.flatMap { ScriptBlocks.hint(path: $0.path) }
+        FieldRow("Settings") {
+            CommitTextField(value: parts.settings, placeholder: hint ?? "") { model.setStripScriptSettings($0, block: control.id) }
+        }
+        if let hint { FieldNote(text: hint) }
+        if let file {
+            FieldNote(text: "From blocks/\((file.path as NSString).lastPathComponent), every \(Self.every(file.interval)).")
+            if MissingFiles.scriptProblem(file.path) == .notExecutable {
+                HStack(spacing: 8) {
+                    FieldNote(text: model.problems[control.id] ?? "The script isn't executable", warning: true)
+                    Button("Make Executable") { model.makeExecutable(file.path) }.controlSize(.small)
+                }
+                if let why = model.executableProblem { FieldNote(text: why, warning: true) }
+            }
+        } else if let problem = model.problems[control.id] {
+            FieldNote(text: problem, warning: true)
+        }
+    }
+
+    /// How often a script runs, in words: "minute", "10 minutes", "hour", "2 hours".
+    static func every(_ interval: TimeInterval) -> String {
+        let seconds = Int(interval)
+        if seconds % 3600 == 0 { let h = seconds / 3600; return h == 1 ? "hour" : "\(h) hours" }
+        let m = max(1, seconds / 60)
+        return m == 1 ? "minute" : "\(m) minutes"
     }
 
     @ViewBuilder
@@ -102,6 +147,12 @@ struct StripEditor: View {
             .fixedSize()
         }
     }
+}
+
+/// What a strip block's Shows menu can pick: a kind of block, or one of the scripts.
+private enum ShowsChoice: Hashable {
+    case type(StripBlockType)
+    case script(String)
 }
 
 /// What's wrong with a control's files, and the fix when there is one (make a script executable).

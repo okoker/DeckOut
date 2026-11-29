@@ -52,6 +52,8 @@ app:
 	if [ -f Packaging/AppIcon.icns ]; then cp Packaging/AppIcon.icns "$(APP)/Contents/Resources/"; fi
 	cp Packaging/Resources/Phosphor-Bold.ttf Packaging/Resources/Phosphor-Fill.ttf Packaging/Resources/phosphor-icons.json \
 	    Packaging/Resources/Phosphor-LICENSE.txt "$(APP)/Contents/Resources/"
+	mkdir -p "$(APP)/Contents/Resources/blocks"
+	install -m 755 Packaging/Resources/blocks/weather.10m.sh "$(APP)/Contents/Resources/blocks/"
 	cp LICENSE "$(APP)/Contents/Resources/DeckOut-LICENSE.txt"
 	cp Vendor/m1ddc/LICENSE "$(APP)/Contents/Resources/m1ddc-LICENSE.txt"
 	mkdir -p "$(APP)/Contents/Helpers" build

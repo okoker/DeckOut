@@ -39,7 +39,7 @@ A knob's turn sets the **Volume** or the **Monitor Brightness**. On the N4 a kno
 sites, apps or anything a key can do: turning it steps through the list, the strip block above it shows the pick, and
 pressing the knob (or tapping the block) opens it. Each preset has its own knobs. On the N4, a swipe across the strip
 steps through your presets, and a strip block can show a live reading instead of a picture: internet latency, CPU and
-memory, or the volume.
+memory, the volume, or the weather.
 
 Keys show an app's icon, a picture, a symbol from the built-in library (1,530 Phosphor symbols) or a line of text on
 a colour. Presets give a deck several layouts. While the Mac is locked, keys, taps and swipes do nothing, knobs keep
@@ -108,6 +108,30 @@ Click the knob in the app, set **Turn** to **Pick from a list**, then build the 
 - Turning wraps round from the last item to the first. A swipe away and back finds the pick where you left it; after
   a restart the list starts again at its first item.
 
+### The weather, and blocks of your own (N4)
+
+A strip block can show the weather. In the app, click the block and pick **Weather** in its **Shows** menu. Its
+settings are the city, then the span, then the units: `London,days,celsius` (the default) shows today and the next
+two days, `Paris, US,hours,fahrenheit` the next three hours. Add the country when the name is common. A town that
+isn't found shows the test card.
+
+The block shows one card per day or hour: the temperature, a weather symbol above it, the day or hour below. When the
+weather can't be fetched, the cards go grey and keep their last reading; if it never worked, the block shows a test
+card with its name. A tap opens the city's BBC Weather page. Small towns have no BBC page, so set your own **Tap** for
+those.
+
+Weather is a script, and you can write your own. A block runs any executable file in `~/.deckout/blocks/` named like
+`name.10m.sh` (the `10m` is how often it runs: seconds, minutes or hours, never under a minute). It gets the block's
+settings as `$1` and prints what the block should show:
+- **Lines of text**, one per line, the first two shown: `Backup done | color=red`. Colours: red, amber or green;
+  no colour is white.
+- **Columns**, up to four, drawn as cards: `12° | top=🌦️ label=SUN`. The figure is the text, `top=` sits above it and
+  `label=` below it.
+- **`href=`** on a line sets the link a tap opens.
+
+Copy `weather.10m.sh` as a start: it is short and has comments. DeckOut puts its own scripts in that folder each time
+it starts and replaces them with the version it ships, so copy one under a new name to keep your changes.
+
 ### Two monitors, one knob
 
 DeckOut sets external monitors' brightness over DDC/CI, with a copy of
@@ -152,7 +176,8 @@ everything you work on.
 
 DeckOut is open source (MIT), signed with a Developer ID and notarised by Apple. It asks for no administrator
 password and installs no driver. Its daemon answers only the DeckOut app, checked by code signature. The only thing
-it sends over the network is the ping of an internet-latency strip block, if you use one.
+it sends over the network is the ping of an internet-latency strip block, if you use one. The weather script, when
+a block uses it, asks open-meteo.com for the city and its forecast every 10 minutes.
 
 ## Requirements
 
@@ -252,6 +277,8 @@ for the full text. It bundles two MIT-licensed projects:
   `Vendor/m1ddc/LICENSE`.
 
 Both licences are also in the app, under Settings → About. App icons shown on the decks belong to their makers.
+
+Weather data by Open-Meteo.com (CC BY 4.0); places from GeoNames (CC BY 4.0).
 
 ## If you build something with this
 

@@ -1,0 +1,9 @@
+#!/bin/zsh
+# A stand-in for curl in the weather script's tests: logs its arguments, answers from fixture files.
+print -rl -- "$@" >> "$CURL_LOG"
+[[ -n $CURL_FAIL ]] && exit 22
+case "$*" in
+  *forecast_days*)  cat "$FIXTURES/days.json" ;;
+  *forecast_hours*) cat "$FIXTURES/hours.json" ;;
+  *)                cat "$GEOCODE_FIXTURE" ;;
+esac

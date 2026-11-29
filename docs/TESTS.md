@@ -241,6 +241,10 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-234 | `AgentTests/twoWeatherBlocksShowTheirOwnCities` | Live images are kept per script and settings, not per block type: two weather blocks with different cities each show their own image, two with the same city share one, and a built-in block beside them keeps its own |
 | T-235 | `ScriptBlockDaemonTests/aScriptBlockGoesGreyThenTestCard` | A script's reading draws in colour; a failed run after it shows the same picture in black and white and keeps its link; a failed run with no reading shows the test card with the label from the name; a script with no result yet has no image (black) |
 | T-236 | `ActionResolverTests/aScriptBlockTapOpensItsLink` | A tap on a script block with no tap of its own (no action, `none`, or an unrecorded shortcut `key:`) opens its script's link with no step; the block's own Tap wins; no link does nothing |
+| T-237 | `WeatherScriptTests/weatherForTheNextThreeDays` | The weather script, against a fake curl, prints today and the next two days: the rounded high (-0.4 shows 0°), the symbol for the code, upper-case day labels, and the BBC link on the first line only; the same in any Mac language |
+| T-238 | `WeatherScriptTests/weatherForTheNextHoursAtNight` | In hours mode the first column is NOW from the current reading, then the next two whole hours labelled with their time; at night a clear or mostly clear code shows the moon |
+| T-239 | `WeatherScriptTests/weatherSettingsWords` | The words days, hours, celsius and fahrenheit work in any case and order, and the rest, commas kept ("Paris, US", "São Paulo"), is the city sent to the geocoder; days and Celsius are the defaults |
+| T-240 | `WeatherScriptTests/weatherFailsWithoutAPlace` | No city makes the script fail before any request; a city the geocoder doesn't know, or a failed request, fails it with nothing printed |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

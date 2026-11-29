@@ -59,5 +59,18 @@ func runWeather(_ settings: String, geocode: String = "geocode-london.json", env
     }
     let nowhere = try runWeather("Atlantis", geocode: "geocode-none.json")
     #expect(nowhere.status != 0 && nowhere.out.isEmpty)
-    #expect(try runWeather("London", env: ["CURL_FAIL": "1"]).status != 0)
+    let down = try runWeather("London", env: ["CURL_FAIL": "1"])
+    #expect(down.status != 0 && down.out.isEmpty)
+}
+
+@Test func weatherFailsOnAnAnswerWithMissingOrOddValues() throws {  // T-241
+    // A value that is missing or isn't a number or an id must end the run with nothing printed, never a
+    // made-up figure or text carried into the block or the link.
+    let runs = [
+        try runWeather("London", env: ["DAYS_FIXTURE": "days-no-temperature.json"]),
+        try runWeather("London", env: ["DAYS_FIXTURE": "days-odd-temperature.json"]),
+        try runWeather("London", geocode: "geocode-no-id.json"),
+        try runWeather("London", geocode: "geocode-odd-id.json"),
+    ]
+    for run in runs { #expect(run.status != 0 && run.out.isEmpty) }
 }

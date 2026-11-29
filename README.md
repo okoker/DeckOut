@@ -111,7 +111,7 @@ Click the knob in the app, set **Turn** to **Pick from a list**, then build the 
 ### The weather, and blocks of your own (N4)
 
 A strip block can show the weather. In the app, click the block and pick **Weather** in its **Shows** menu. Its
-settings are the city, then the span, then the units: `London,days,celsius` (the default) shows today and the next
+settings are the city plus, in any order, the span and the units: `London,days,celsius` (the default) shows today and the next
 two days, `Paris, US,hours,fahrenheit` the next three hours. Add the country when the name is common. A town that
 isn't found shows the test card.
 
@@ -129,8 +129,10 @@ settings as `$1` and prints what the block should show:
   `label=` below it.
 - **`href=`** on a line sets the link a tap opens.
 
-Copy `weather.10m.sh` as a start: it is short and has comments. DeckOut puts its own scripts in that folder each time
-it starts and replaces them with the version it ships, so copy one under a new name to keep your changes.
+Copy `weather.10m.sh` as a start: it is short and has comments. When DeckOut starts it copies its own scripts into that
+folder if they aren't there, and replaces one only when the copy there has a lower `# version:` line than the one
+DeckOut ships. A copy with the same or a higher version, or none, is left alone. Copy a script under a new name to
+keep your changes.
 
 ### Two monitors, one knob
 

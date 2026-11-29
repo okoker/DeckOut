@@ -3,7 +3,7 @@
 print -rl -- "$@" >> "$CURL_LOG"
 [[ -n $CURL_FAIL ]] && exit 22
 case "$*" in
-  *forecast_days*)  cat "$FIXTURES/days.json" ;;
+  *forecast_days*)  cat "$FIXTURES/${DAYS_FIXTURE:-days.json}" ;;
   *forecast_hours*) cat "$FIXTURES/hours.json" ;;
   *)                cat "$GEOCODE_FIXTURE" ;;
 esac

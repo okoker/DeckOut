@@ -3,28 +3,41 @@
 # version: 1
 # Weather data by Open-Meteo.com (CC BY 4.0). A DeckOut script block: see DeckOut's README.
 export LC_ALL=C   # English day names and a dot for decimals, whatever the Mac's language
-set -e            # any failed request or missing field ends the run, with nothing printed
-setopt extended_glob
+set -e            # a failed request or a missing value ends the run, with nothing printed
 
-# Settings, as typed in the block: "Paris, US,hours,fahrenheit". The four words can come in any
-# order and case; whatever is left, put back together with commas, is the city.
-mode=days unit=celsius parts=()
+fail() { print -u2 "weather: $1"; exit 1 }
+
+# The settings arrive as $1, like "Paris, US,hours,fahrenheit". Split them at the commas. The words
+# days, hours, celsius and fahrenheit (any case, any order) pick the span and the units; whatever is
+# left is the city.
+mode=days unit=celsius city=
 for word in "${(@s:,:)1}"; do
-  case ${(L)${${word##[[:space:]]#}%%[[:space:]]#}} in
-    days|hours)         mode=${(L)${word//[[:space:]]/}} ;;
-    celsius|fahrenheit) unit=${(L)${word//[[:space:]]/}} ;;
-    *)                  parts+=("$word") ;;
+  [[ $word =~ '^ *(.*[^ ]) *$' ]] || continue   # nothing between two commas
+  word=$match[1]                                # the word without the spaces around it
+  case ${(L)word} in
+    days|hours)         mode=${(L)word} ;;
+    celsius|fahrenheit) unit=${(L)word} ;;
+    *)                  city+=", $word" ;;
   esac
 done
-city=${${${(j:,:)parts}##[[:space:]]#}%%[[:space:]]#}
-[[ -n $city ]] || { print -u2 "weather: no city in the settings"; exit 1 }
+city=${city#, }
+[[ -n $city ]] || fail "no city in the settings"
 
-# Read one field of the last answer (the "json" variable) with macOS's own plutil.
+# Read one value from the last answer (the "json" variable) with macOS's own plutil.
 field() { print -r -- "$json" | plutil -extract "$1" raw -o - - }
+# The same, but it must be a number: nothing else may reach the web address or the block.
+number() {
+  local value=$(field $1)
+  [[ $value == (|-)<->(|.<->) ]] || fail "$1 is not a number"
+  print -r -- $value
+}
 
 # Ask for the city. Its id is the GeoNames number that BBC Weather uses in its links.
 json=$(curl -sf -m 10 --get --data-urlencode "name=$city" -d count=1 https://geocoding-api.open-meteo.com/v1/search)
-id=$(field results.0.id) lat=$(field results.0.latitude) lon=$(field results.0.longitude)
+id=$(field results.0.id)
+lat=$(number results.0.latitude)
+lon=$(number results.0.longitude)
+[[ $id == <-> ]] || fail "no place id"
 url="https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto"
 [[ $unit == fahrenheit ]] && url+="&temperature_unit=fahrenheit"
 
@@ -46,15 +59,25 @@ column() {  # temperature, weather code, is_day (1 or 0), label
 if [[ $mode == days ]]; then
   json=$(curl -sf -m 10 "$url&daily=temperature_2m_max,weather_code&forecast_days=3")
   for n in 0 1 2; do
-    day=$(date -j -f %Y-%m-%d "$(field daily.time.$n)" +%a)
-    column $(field daily.temperature_2m_max.$n) $(field daily.weather_code.$n) 1 ${(U)day}
+    date=$(field daily.time.$n)
+    temp=$(number daily.temperature_2m_max.$n)
+    code=$(number daily.weather_code.$n)
+    day=$(date -j -f %Y-%m-%d $date +%a)
+    column $temp $code 1 ${(U)day}
   done
 else
   json=$(curl -sf -m 10 "$url&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&forecast_hours=3")
-  column $(field current.temperature_2m) $(field current.weather_code) $(field current.is_day) NOW
+  temp=$(number current.temperature_2m)
+  code=$(number current.weather_code)
+  day=$(number current.is_day)
+  column $temp $code $day NOW
   for n in 1 2; do
     time=$(field hourly.time.$n)
-    column $(field hourly.temperature_2m.$n) $(field hourly.weather_code.$n) $(field hourly.is_day.$n) ${time#*T}
+    temp=$(number hourly.temperature_2m.$n)
+    code=$(number hourly.weather_code.$n)
+    day=$(number hourly.is_day.$n)
+    [[ $time == *T[0-9][0-9]:[0-9][0-9] ]] || fail "odd time $time"
+    column $temp $code $day ${time#*T}
   done
 fi
 print -rn -- "$out"

@@ -235,6 +235,9 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-228 | `ScriptRendererTests/columnsDrawAsBlueCards` | Each emoji sits centred in its own card (a sun in column 3 only is yellow there, not in column 1); three columns draw as blue cards on a 176 x 112 tile with black outside the rounded corners; `fitted` shrinks a figure before cutting it and a figure never exceeds a three-column card's text width |
 | T-229 | `ScriptRendererTests/textBlocksAndTheTestCard` | Text keeps its largest size when it fits, else shrinks to the minimum and is cut with "…"; the test card has the grey first bar, the blue last bar and a black band below |
 | T-230 | `ScriptRendererTests/offlineIsBlackAndWhite` | The offline picture is the same 176 x 112 RGB JPEG with grey pixels only, not black, and turned the same way as the original |
+| T-231 | `ScriptRunnerTests/scriptsRunOnTheirTimers` | Shown scripts start at once with their settings as the one argument, never twice at once; the next run is the file's interval after the end of a reading and a minute after a failure (with the first stderr line in the reason); a script off screen is not run, and back on screen while overdue it runs at once |
+| T-232 | `ScriptRunnerTests/unsafeOrMissingScriptsAreNotRun` | A missing script, a script or blocks folder writable by others, and a script that isn't executable each give a failed result and are never launched; a failed check is tried again a minute later |
+| T-233 | `ScriptRunnerTests/aRealScriptRunsAndIsCutOff` | The default launch runs a real script with its settings as the argument and delivers the reading on the main queue; a script past the cut-off fails with "timed out" |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

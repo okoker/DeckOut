@@ -419,3 +419,16 @@ private let brightnessKnob = KnobConfig(rotate: KnobAction(action: "display_brig
     #expect(KnobConfig(list: [ButtonConfig(action: "url:https://github.com")]).builtInsOnly() == nil)
     #expect(KnobConfig(rotate: KnobAction(action: "none"), press: KnobAction(action: "shell:ls")).builtInsOnly() == nil)
 }
+
+@Test func scriptBlockRoundTrips() throws {                         // T-221
+    let json = #"{"decks":{"n4":{"brightness":50,"strip":{"3":{"type":"script","script":"weather:London,days,celsius"}}}}}"#
+    let config = try AppConfig.parse(Data(json.utf8))
+    let block = try #require(config.n4?.strip["3"])
+    #expect(block.type == .script && block.script == "weather:London,days,celsius")
+    #expect(try AppConfig.parse(try config.encoded()).n4?.strip["3"]?.script == "weather:London,days,celsius")
+    var picture = block
+    picture.type = .picture                                          // only script blocks write `script`
+    #expect(!String(decoding: try JSONEncoder().encode(picture), as: UTF8.self).contains("weather"))
+    #expect(ScriptBlocks.split("weather:Paris, US,hours") == ("weather", "Paris, US,hours"))
+    #expect(ScriptBlocks.split("weather") == ("weather", ""))
+}

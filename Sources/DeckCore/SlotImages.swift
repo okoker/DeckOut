@@ -27,7 +27,7 @@ final class SlotImageCache {
         self.render = render
     }
 
-    /// The image for every slot of `plan` except live blocks (`.strip`), which the caller fills from their readings.
+    /// The image for every slot of `plan` except live blocks (`.strip`, `.script`), which the caller fills from their readings.
     /// A missing or unreadable file shows black, with a log line, and nothing is kept for it: once the file
     /// appears, the next pass renders it.
     func images(plan: [UInt8: SlotContent], model: DeckModel) -> [UInt8: Data] {
@@ -35,7 +35,7 @@ final class SlotImageCache {
         var used: [Key: Data] = [:]
         for (slot, content) in plan.sorted(by: { $0.key < $1.key }) {
             switch content {
-            case .strip:
+            case .strip, .script:
                 continue
             case .blank:
                 images[slot] = LayoutPlan.blank(slot: slot, model: model)

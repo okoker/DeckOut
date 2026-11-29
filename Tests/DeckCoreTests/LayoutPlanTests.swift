@@ -111,3 +111,13 @@ private func redBox(_ image: CGImage) -> CGRect {
     #expect(abs(deck.width - 38.5) <= 2, "deck \(deck): half the long side")
     #expect(abs(deck.height - square.height) <= 1, "deck \(deck), square \(square): as long as a square icon")
 }
+
+@Test func scriptBlocksAreLiveSlots() throws {                      // T-222
+    let strip = ["1": StripBlockConfig(type: .script, script: "weather:London"),
+                 "2": StripBlockConfig(type: .script, script: "  ")]
+    let config = AppConfig(n4: N4Section(brightness: 50, swipe: nil, lockPhoto: nil,
+                                         presets: [N4Preset(name: "Default", keys: [:], strip: strip)], activePreset: "Default"))
+    let plan = LayoutPlan.slots(model: .n4, config: config)
+    #expect(plan[1] == .script("weather:London"))
+    #expect(plan[2] == .blank)                                       // no script named: black
+}

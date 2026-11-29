@@ -15,12 +15,6 @@ Next free ID: BL-044
   without re-enumerating, its keys could show the deck's own logo until the next lock / unlock or replug. On
   `NSWorkspace.didWakeNotification`: re-run the start-up sequence, redraw, recheck the lock. Untested here — this Mac
   never system-sleeps. `Daemon.swift` (19/11/2026)
-- BL-029 [P2] [feature] Live strip blocks a person can add (the weather, a build status, a price). Today the three
-  live readings (internet, CPU and memory, volume) are written into the agent, so each new one needs code. Owner
-  (20/11/2026): new kinds are not built into the app; they are scripts in a `blocks/` folder, which the agent runs on
-  an interval and draws as short text. Designed with the owner 29/11/2026, the weather script first (city, days or
-  hours, Celsius or Fahrenheit; three cards; a tap opens BBC Weather): `docs/design/script_blocks.md`.
-  `StripBlockType`, `StripRenderer`, `Daemon.swift` (UAT, 20/11/2026)
 - BL-041 [P2] [feature] A website's own icon, fetched by DeckOut. Today a key or knob-list item that opens a website
   shows only an icon chosen by hand (picture, text or library symbol). The app would fetch the site's icon when the
   address is set: the page's declared icons (prefer a large one such as `apple-touch-icon`), else `/favicon.ico`,

@@ -348,7 +348,7 @@ public struct LockPhotoConfig: Codable, Equatable {
 // MARK: - Strip blocks
 
 public enum StripBlockType: String, Codable {
-    case internet, load, volume, picture, empty
+    case internet, load, volume, picture, script, empty
 }
 
 public struct StripBlockConfig: Codable, Equatable {
@@ -361,12 +361,21 @@ public struct StripBlockConfig: Codable, Equatable {
     public var timeoutS: Double         // `internet`: no answer within this turns the block red
     /// `picture` blocks: how the app made `icon`, so it can edit it again. The agent ignores it and draws `icon`.
     public var tile: IconTile?
+    /// `script` blocks: the script's name, with its settings after a colon (`weather:London,days`).
+    public var script: String?
+
+    /// Whether a tap does something of its own: an action is set, and it isn't "none" or an empty keyboard shortcut.
+    public var hasOwnTap: Bool {
+        guard let action else { return false }
+        return action != "none" && action != "key:"
+    }
 
     /// The host an internet block pings when none is set, or an empty one is.
     public static let defaultHost = "one.one.one.one"
 
     public init(type: StripBlockType, action: String? = nil, step: Int? = nil, icon: String? = nil,
-                host: String = defaultHost, arrowMs: Double = 2, timeoutS: Double = 3, tile: IconTile? = nil) {
+                host: String = defaultHost, arrowMs: Double = 2, timeoutS: Double = 3, tile: IconTile? = nil,
+                script: String? = nil) {
         self.type = type
         self.action = action
         self.step = step
@@ -375,10 +384,11 @@ public struct StripBlockConfig: Codable, Equatable {
         self.arrowMs = arrowMs
         self.timeoutS = timeoutS
         self.tile = tile
+        self.script = script
     }
 
     private enum CodingKeys: String, CodingKey {
-        case type, action, step, icon, host, tile
+        case type, action, step, icon, host, tile, script
         case arrowMs = "arrow_ms"
         case timeoutS = "timeout_s"
     }
@@ -389,6 +399,7 @@ public struct StripBlockConfig: Codable, Equatable {
         action = try c.decodeIfPresent(String.self, forKey: .action)
         step = try c.decodeIfPresent(Int.self, forKey: .step)
         icon = try c.decodeIfPresent(String.self, forKey: .icon)
+        script = try c.decodeIfPresent(String.self, forKey: .script)
         // An empty host (a Host field emptied before BL-013's fix saved one) pings the default, as a missing one does.
         let host = try c.decodeIfPresent(String.self, forKey: .host) ?? ""
         self.host = host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.defaultHost : host
@@ -407,7 +418,7 @@ public struct StripBlockConfig: Codable, Equatable {
         }
     }
 
-    /// The internet settings are written only for `internet` blocks.
+    /// The internet settings are written only for `internet` blocks, `script` only for `script` blocks.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(type, forKey: .type)
@@ -415,6 +426,7 @@ public struct StripBlockConfig: Codable, Equatable {
         try c.encodeIfPresent(step, forKey: .step)
         try c.encodeIfPresent(icon, forKey: .icon)
         try c.encodeIfPresent(tile, forKey: .tile)
+        if type == .script { try c.encodeIfPresent(script, forKey: .script) }
         if type == .internet {
             try c.encode(host, forKey: .host)
             try c.encode(arrowMs, forKey: .arrowMs)

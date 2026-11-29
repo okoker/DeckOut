@@ -225,6 +225,8 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-218 | `KnobListTests/aShrunkListStartsAgain` | A reload whose list no longer reaches the pick puts it on the first item for good: a list that grows again doesn't jump the deck back to the old place |
 | T-219 | `KnobListEditingTests/listItemEditorIsRebuiltAfterARemove` | The selected list item's editor is built afresh after a remove even when the selection keeps its number, so text half-typed for the removed item can't land on the one that moved up |
 | T-220 | `PresetTests/aFreshN4StartsFromTheBaseline` | An N4 the app sets up for the first time gets the baseline as its "Default", kept beside the first edit; an N4 already in the file is never touched, even one with blank presets; the N3's first preset stays blank |
+| T-221 | `ConfigTests/scriptBlockRoundTrips` | A `script` strip block keeps its `script` value through load and save, only script blocks write it, and the value splits at its first colon into the script's name and settings |
+| T-222 | `LayoutPlanTests/scriptBlocksAreLiveSlots` | A script block with a script named is a live slot of its own; one with a blank script is black |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

@@ -5,6 +5,7 @@ enum SlotContent: Hashable {
     case icon(String)               // a key's icon file
     case picture(String)            // a `picture` strip block
     case strip(StripBlockType)      // a live strip block (internet, load, volume), drawn from its latest reading
+    case script(String)             // a `script` strip block: the script's name and settings, drawn by the Daemon
     case blank
 }
 
@@ -33,17 +34,24 @@ enum LayoutPlan {
                 plan[slot] = at.flatMap { list[$0].icon }.map { .picture($0) } ?? .blank
                 continue
             }
-            guard let blockConfig = config.n4?.strip[block] else {
-                plan[slot] = .blank
-                continue
-            }
-            switch blockConfig.type {
-            case .internet, .load, .volume: plan[slot] = .strip(blockConfig.type)
-            case .picture:                  plan[slot] = blockConfig.icon.map { .picture($0) } ?? .blank
-            case .empty:                    plan[slot] = .blank
-            }
+            plan[slot] = config.n4?.strip[block].map(content(of:)) ?? .blank
         }
         return plan
+    }
+
+    /// What a strip block shows by its own setting.
+    static func content(of block: StripBlockConfig) -> SlotContent {
+        switch block.type {
+        case .internet, .load, .volume:
+            return .strip(block.type)
+        case .picture:
+            return block.icon.map { .picture($0) } ?? .blank
+        case .script:
+            guard let script = block.script, !script.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .blank }
+            return .script(script)
+        case .empty:
+            return .blank
+        }
     }
 
     /// The image for a static slot. Always an image: a missing or unreadable file, and live blocks
@@ -55,7 +63,7 @@ enum LayoutPlan {
             image = model.kind == .n3 ? ImageLoader.loadAsJPEG(path: path) : IconImage.renderN4(path: path)
         case .picture(let path):
             image = StripRenderer.picture(path: path)
-        case .strip, .blank:
+        case .strip, .script, .blank:
             image = nil
         }
         return image ?? blank(slot: slot, model: model)
@@ -71,7 +79,7 @@ enum LayoutPlan {
                                       : IconImage.renderN4(data: bytes, path: path)
         case .picture(let path):
             image = StripRenderer.picture(data: bytes, path: path)
-        case .strip, .blank:
+        case .strip, .script, .blank:
             image = nil
         }
         return image ?? blank(slot: slot, model: model)

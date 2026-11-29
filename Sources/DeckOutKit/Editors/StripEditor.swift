@@ -65,6 +65,7 @@ struct StripEditor: View {
                         setTile: { model.setStripTile($0, block: control.id) })
             case .load: FieldNote(text: "CPU use and memory, every few seconds; red when the Mac is short of memory.")
             case .volume: FieldNote(text: "The Mac's volume, as it changes.")
+            case .script: EmptyView()
             case .empty: EmptyView()
             }
             Divider().padding(.vertical, 2)

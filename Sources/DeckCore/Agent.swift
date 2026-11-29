@@ -332,7 +332,8 @@ public final class Agent: AgentControl {
             print("  Strip blocks:      \(n4.strip.count)")
             for (name, block) in n4.strip.sorted(by: { $0.key < $1.key }) {
                 let tap = block.action.map { ", tap=\($0)" } ?? ""
-                print("    \(name): \(block.type.rawValue)\(tap)")
+                let script = block.type == .script ? " \(block.script ?? "")" : ""
+                print("    \(name): \(block.type.rawValue)\(script)\(tap)")
             }
             print("  Swipe:             \(n4.swipe?.action ?? "none")")
             print("  Lock photo:        \(n4.lockPhoto.map { "\($0.path) (zoom \($0.zoom), offset \($0.offsetX), \($0.offsetY))" } ?? "none")")

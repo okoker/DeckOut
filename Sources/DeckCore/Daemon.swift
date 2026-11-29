@@ -405,7 +405,7 @@ public final class Daemon {
         case .internet:
             let r = internetReading
             return StripRenderer.internet(ms: r?.ms, trend: r?.trend ?? .none, failed: r?.failed ?? false)
-        case .picture, .empty:
+        case .picture, .script, .empty:
             return nil
         }
     }

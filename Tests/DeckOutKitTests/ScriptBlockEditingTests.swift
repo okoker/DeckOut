@@ -42,8 +42,23 @@ import Testing
     var config = AppConfig.empty
     config.setStripBlock("1", StripBlockConfig(type: .script, script: "weather:London"))
     config.setStripBlock("2", StripBlockConfig(type: .script, script: "price"))
-    let p = MissingFiles.check(config, deck: .n4, exists: { _ in true }, scripts: scripts)
-    #expect(p["1"] == "The script isn't executable" && p["2"] == "The script isn't in the blocks folder")
+    config.setStripBlock("3", StripBlockConfig(type: .script, action: "app:/Applications/Gone Away.app", script: "price"))
+    let scriptProblems = MissingFiles.scriptProblems(config, deck: .n4, scripts: scripts)
+    #expect(scriptProblems["1"] == "The script isn't executable")
+    #expect(scriptProblems["2"] == "The script isn't in the blocks folder" && scriptProblems["3"] == "The script isn't in the blocks folder")
+    // The tap and icon check never says anything about the script: block 3 has both problems, each from its own source.
+    let fileProblems = MissingFiles.check(config, deck: .n4, exists: { _ in false })
+    #expect(fileProblems["1"] == nil && fileProblems["2"] == nil)
+    #expect(fileProblems["3"] == "The app isn't there any more")
     chmod(path, 0o755)
-    #expect(MissingFiles.check(config, deck: .n4, exists: { _ in true }, scripts: scripts)["1"] == nil)
+    #expect(MissingFiles.scriptProblems(config, deck: .n4, scripts: scripts)["1"] == nil)
+}
+
+@MainActor @Test func aScriptOnlyProblemStillMarksTheBlock() throws {   // T-244
+    var config = AppConfig.empty
+    config.setStripBlock("2", StripBlockConfig(type: .script, script: "price"))
+    let model = try previewModel(config, deck: .n4, selection: nil)
+    #expect(model.problems["2"] == nil)
+    #expect(model.scriptProblem("2") == "The script isn't in the blocks folder")
+    #expect(model.markedControls == ["2"])
 }

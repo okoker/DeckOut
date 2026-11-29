@@ -366,7 +366,19 @@ extension AppModel {
     /// Controls on the deck on screen whose files are gone (or whose script can't run).
     public var problems: [String: String] {
         guard let shown, let config else { return [:] }
-        return MissingFiles.check(config, deck: shown, scripts: scripts())
+        return MissingFiles.check(config, deck: shown)
+    }
+
+    /// What's wrong with the script a strip block shows, apart from its tap.
+    public func scriptProblem(_ id: String) -> String? {
+        guard let shown, let config else { return nil }
+        return MissingFiles.scriptProblems(config, deck: shown, scripts: scripts())[id]
+    }
+
+    /// Controls the drawing marks: a problem with a file, or with a block's script.
+    public var markedControls: Set<String> {
+        guard let shown, let config else { return [] }
+        return Set(problems.keys).union(MissingFiles.scriptProblems(config, deck: shown, scripts: scripts()).keys)
     }
 
     public func makeExecutable(_ path: String) {

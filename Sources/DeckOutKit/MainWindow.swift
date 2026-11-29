@@ -107,7 +107,7 @@ struct DeckStage: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(spacing: 14) {
-                DeckView(face: face, images: model.images, captions: model.captions, marks: Set(model.problems.keys),
+                DeckView(face: face, images: model.images, captions: model.captions, marks: model.markedControls,
                          selection: $model.selection)
                 Text("Click a key, strip block or knob to set it up")
                     .font(.system(size: 12))

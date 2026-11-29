@@ -9,8 +9,7 @@ public enum MissingFiles {
 
     /// Control id → what's wrong, for the deck's live preset and its knobs.
     public static func check(_ config: AppConfig, deck: DeckKind,
-                             exists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
-                             scripts: [ScriptFile] = []) -> [String: String] {
+                             exists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> [String: String] {
         var problems: [String: String] = [:]
         func look(_ id: String, action: String?, icon: String?) {
             if let action, let problem = actionProblem(action, exists: exists) {
@@ -39,20 +38,27 @@ public enum MissingFiles {
         }
         if deck == .n4 {
             for (id, block) in config.n4?.strip ?? [:] {
-                if block.type == .script, let script = block.script {
-                    let name = ScriptBlocks.split(script).name
-                    if let file = scripts.first(where: { $0.name == name }) {
-                        if scriptProblem(file.path) == .notExecutable { problems[id] = "The script isn't executable"; continue }
-                    } else {
-                        problems[id] = "The script isn't in the blocks folder"
-                        continue
-                    }
-                }
                 if let action = block.action, let problem = actionProblem(action, exists: exists) {
                     problems[id] = problem
                 } else if block.type == .picture, let icon = block.icon, !exists(icon) {
                     problems[id] = "The picture isn't there any more"
                 }
+            }
+        }
+        return problems
+    }
+
+    /// Strip block id → what's wrong with the script it shows: not in the blocks folder, or not executable. Kept
+    /// apart from `check`, which is about the files a tap or icon points at.
+    public static func scriptProblems(_ config: AppConfig, deck: DeckKind, scripts: [ScriptFile]) -> [String: String] {
+        guard deck == .n4 else { return [:] }
+        var problems: [String: String] = [:]
+        for (id, block) in config.n4?.strip ?? [:] where block.type == .script {
+            let name = ScriptBlocks.split(block.script ?? "").name
+            if let file = scripts.first(where: { $0.name == name }) {
+                if scriptProblem(file.path) == .notExecutable { problems[id] = "The script isn't executable" }
+            } else {
+                problems[id] = "The script isn't in the blocks folder"
             }
         }
         return problems

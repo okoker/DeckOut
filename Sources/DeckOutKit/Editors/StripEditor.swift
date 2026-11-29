@@ -105,12 +105,12 @@ struct StripEditor: View {
             FieldNote(text: "From blocks/\((file.path as NSString).lastPathComponent), every \(Self.every(file.interval)).")
             if MissingFiles.scriptProblem(file.path) == .notExecutable {
                 HStack(spacing: 8) {
-                    FieldNote(text: model.problems[control.id] ?? "The script isn't executable", warning: true)
+                    FieldNote(text: model.scriptProblem(control.id) ?? "The script isn't executable", warning: true)
                     Button("Make Executable") { model.makeExecutable(file.path) }.controlSize(.small)
                 }
                 if let why = model.executableProblem { FieldNote(text: why, warning: true) }
             }
-        } else if let problem = model.problems[control.id] {
+        } else if let problem = model.scriptProblem(control.id) {
             FieldNote(text: problem, warning: true)
         }
     }

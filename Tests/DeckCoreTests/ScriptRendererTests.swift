@@ -21,6 +21,18 @@ private let threeDays = ScriptReading(layout: .columns([ScriptColumn(figure: "10
     let corner = uprightPixel(img, 1, 110)                           // outside the rounded corner
     #expect(corner.r < 60 && corner.g < 60 && corner.b < 60)
     let narrow = StripRenderer.fitted("104°", start: 25, minimum: 10, width: 40, weight: .bold)
+    // An emoji sits in its own card: a sun in column 3 only is yellow there and nowhere in column 1.
+    let sunOnly = ScriptReading(layout: .columns([ScriptColumn(figure: "1°", top: nil, label: "A"),
+                                                   ScriptColumn(figure: "2°", top: nil, label: "B"),
+                                                   ScriptColumn(figure: "3°", top: "☀️", label: "C")]), link: nil)
+    let sunImg = try decodeImage(StripRenderer.script(sunOnly, label: "WEATHER"))
+    func yellow(_ xs: ClosedRange<Int>) -> Bool {
+        xs.contains { x in (70...100).contains { y in
+            let p = uprightPixel(sunImg, x, y); return p.r > 200 && p.g > 150 && p.b < 100
+        } }
+    }
+    #expect(yellow(120...172))
+    #expect(!yellow(4...56))
     #expect(narrow.size < 25 && narrow.text == "104°")                       // shrinks before it cuts
     for figure in ["104°", "-12°"] {                                         // a three-column card is 56 px: 52 for text
         let fit = StripRenderer.fitted(figure, start: 25, minimum: 10, width: 52, weight: .bold)

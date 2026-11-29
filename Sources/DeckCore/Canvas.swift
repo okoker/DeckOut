@@ -166,6 +166,10 @@ extension Canvas {
         let line = CTLineCreateWithAttributedString(text)
         // Emoji are bitmap glyphs without paths, so their path bounds are empty and they would draw off-centre.
         let hasEmoji = runs.contains { containsEmoji($0.0) }
+        // Image bounds are measured from the context's text position, which CTLineDraw leaves at the end of the
+        // last line drawn: reset it first or every later emoji is measured off by that advance.
+        ctx.textMatrix = .identity
+        ctx.textPosition = .zero
         let bounds = hasEmoji ? CTLineGetImageBounds(line, ctx) : CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         ctx.saveGState()
         ctx.textMatrix = .identity

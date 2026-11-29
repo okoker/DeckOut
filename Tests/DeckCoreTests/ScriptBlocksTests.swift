@@ -85,6 +85,20 @@ private func reset(_ folder: String, _ files: [String: String]) throws {
     try reset(blocks, ["price.1h.sh": "#!/bin/zsh\n"])
     _ = ScriptBlocks.installShipped(from: shipped, to: blocks)
     #expect(names(blocks) == ["price.1h.sh", "weather.10m.sh"])
+    // A symlink named like a shipped script is the person's own: its target is never written or chmod-ed.
+    try reset(blocks, [:])
+    let target = root + "/elsewhere.sh"
+    try put("#!/bin/zsh\n# version: 1\n", at: target, mode: 0o644)
+    #expect(symlink(target, blocks + "/weather.10m.sh") == 0)
+    _ = ScriptBlocks.installShipped(from: shipped, to: blocks)
+    #expect(try String(contentsOfFile: target, encoding: .utf8) == "#!/bin/zsh\n# version: 1\n" && mode(target) == 0o644)
+    #expect(names(blocks) == ["weather.10m.sh"])
+    // A blocks folder that is a symlink gets nothing written through it, and the log says why.
+    let real = root + "/real", linked = root + "/linked"
+    try FileManager.default.createDirectory(atPath: real, withIntermediateDirectories: false)
+    #expect(symlink(real, linked) == 0)
+    let refused = ScriptBlocks.installShipped(from: shipped, to: linked)
+    #expect(refused.count == 1 && refused[0].contains("symlink") && names(real).isEmpty)
     // A shipped folder that is missing is not a crash.
     #expect(ScriptBlocks.installShipped(from: root + "/none", to: blocks).isEmpty)
 }

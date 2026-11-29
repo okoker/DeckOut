@@ -86,11 +86,18 @@ public enum ScriptBlocks {
 
     /// Puts the scripts DeckOut ships into `folder`. A shipped script with no installed one of that name is copied
     /// (the folder is made, mode 0700, when it is missing); one whose installed copy has a lower `# version:` replaces
-    /// it, under the shipped file's name. The person's own scripts, and copies at the same or a higher version or with
-    /// no version line, are left alone. Returns a log line for each change; a copy that fails is logged and skipped.
+    /// it, under the shipped file's name. The person's own scripts, symlinks, and copies at the same or a higher
+    /// version or with no version line, are left alone. Every copy is written to a temporary file and renamed into
+    /// place, so a failed write never leaves a half script. A folder that fails the security check (a symlink,
+    /// writable by others, not a folder) gets nothing. Returns a log line for each change; a failed copy is logged
+    /// and skipped.
     public static func installShipped(from shipped: String, to folder: String) -> [String] {
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(atPath: shipped) else { return [] }
+        var st = stat()
+        if lstat(folder, &st) == 0, let problem = ConfigFile.securityProblem(at: folder, as: .folder) {
+            return ["Script blocks: nothing copied, \(problem)"]
+        }
         var log: [String] = []
         var folderReady = false
         for entry in entries.sorted() where !entry.hasPrefix(".") {
@@ -101,23 +108,31 @@ public enum ScriptBlocks {
             let installed = list(in: folder).first { $0.name == name }
             var note = "copied \(entry)"
             if let installed {
-                guard let old = version(path: installed.path), let new = version(path: source), old < new else { continue }
+                // A symlink is the person's own, whatever it points at.
+                guard lstat(installed.path, &st) == 0, st.st_mode & S_IFMT != S_IFLNK,
+                      let old = version(path: installed.path), let new = version(path: source), old < new else { continue }
                 note = "updated \(entry) (version \(old) → \(new))"
             }
+            let target = folder + "/" + entry
+            let temporary = folder + "/.install-\(UUID().uuidString).tmp"
             do {
                 if !folderReady {
-                    if !fm.fileExists(atPath: folder) {
+                    if lstat(folder, &st) != 0 {
                         try fm.createDirectory(atPath: folder, withIntermediateDirectories: true,
                                                attributes: [.posixPermissions: 0o700])
                     }
                     folderReady = true
                 }
-                let target = folder + "/" + entry
-                try Data(contentsOf: URL(fileURLWithPath: source)).write(to: URL(fileURLWithPath: target))
-                try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: target)
+                try Data(contentsOf: URL(fileURLWithPath: source)).write(to: URL(fileURLWithPath: temporary))
+                try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: temporary)
+                guard rename(temporary, target) == 0 else {
+                    throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno),
+                                  userInfo: [NSLocalizedDescriptionKey: String(cString: strerror(errno))])
+                }
                 if let installed, installed.path != target { try fm.removeItem(atPath: installed.path) }
                 log.append("Script blocks: " + note)
             } catch {
+                try? fm.removeItem(atPath: temporary)
                 log.append("Script blocks: could not install \(entry): \(error.localizedDescription)")
             }
         }

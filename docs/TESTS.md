@@ -232,6 +232,9 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-225 | `ConfigFileTests/scriptFilesAreCheckedLikeTheConfig` | A script or the blocks folder is refused when writable by others, a symlink, of the wrong kind or owned by someone else, naming the chmod fix; the config's own messages are unchanged |
 | T-226 | `ScriptOutputTests/textOutputIsCleanedUp` | A script's text output loses ANSI codes, carriage returns and spaces; empty lines are skipped; the first two lines are kept, each with its `color=` (red, amber, green, any case); unknown keys and colours are ignored; output with nothing in it gives no reading |
 | T-227 | `ScriptOutputTests/columnOutputAndItsLink` | A `label=` on any line switches to columns (first 4; `top=`, quoted values, an unclosed quote runs to the line's end, a line without a label gets an empty one); the link is the first `href=` that is http or https with a host, never file: or a hostless URL |
+| T-228 | `ScriptRendererTests/columnsDrawAsBlueCards` | Three columns draw as blue cards on a 176 x 112 tile with black outside the rounded corners; `fitted` shrinks a figure before cutting it and a figure never exceeds a three-column card's text width |
+| T-229 | `ScriptRendererTests/textBlocksAndTheTestCard` | Text keeps its largest size when it fits, else shrinks to the minimum and is cut with "…"; the test card has the grey first bar, the blue last bar and a black band below |
+| T-230 | `ScriptRendererTests/offlineIsBlackAndWhite` | The offline picture is the same 176 x 112 RGB JPEG with grey pixels only, not black, and turned the same way as the original |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

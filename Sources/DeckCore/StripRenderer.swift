@@ -29,8 +29,8 @@ enum StripRenderer {
     private static let gaugeStart: CGFloat = 225 * .pi / 180     // 7:30, sweeping clockwise…
     private static let gaugeSweep: CGFloat = 270 * .pi / 180     // …to 4:30, open at the bottom
 
-    private static let textColor = Canvas.color(0xF5F5F7)
-    private static let dimText = Canvas.color(0x8E8E93)
+    static let textColor = Canvas.color(0xF5F5F7)
+    static let dimText = Canvas.color(0x8E8E93)
     private static let track = Canvas.color(0x3A3A3C)
     private static let accent = Canvas.color(0x38BDF8)
     private static let mutedRed = Canvas.color(0xFF6B6B)

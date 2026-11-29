@@ -164,12 +164,31 @@ extension Canvas {
             ]))
         }
         let line = CTLineCreateWithAttributedString(text)
-        let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        // Emoji are bitmap glyphs without paths, so their path bounds are empty and they would draw off-centre.
+        let hasEmoji = runs.contains { containsEmoji($0.0) }
+        let bounds = hasEmoji ? CTLineGetImageBounds(line, ctx) : CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         ctx.saveGState()
         ctx.textMatrix = .identity
         ctx.textPosition = CGPoint(x: center.x - bounds.midX, y: center.y - bounds.midY)
         CTLineDraw(line, ctx)
         ctx.restoreGState()
+    }
+
+    /// True when the string holds an emoji: a scalar shown as one by default, or one followed by U+FE0F.
+    static func containsEmoji(_ string: String) -> Bool {
+        let scalars = Array(string.unicodeScalars)
+        for (i, scalar) in scalars.enumerated() {
+            if scalar.properties.isEmojiPresentation { return true }
+            if scalar.properties.isEmoji, i + 1 < scalars.count, scalars[i + 1].value == 0xFE0F { return true }
+        }
+        return false
+    }
+
+    /// The width of one line of text in points.
+    static func textWidth(_ string: String, font: CTFont) -> CGFloat {
+        let attributed = NSAttributedString(string: string, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font])
+        return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed), nil, nil, nil))
     }
 
     static func drawText(_ string: String, in ctx: CGContext, center: CGPoint, font: CTFont, color: CGColor) {

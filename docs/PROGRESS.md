@@ -1,13 +1,10 @@
 # Progress
 
-## Session Handover — 26/11/2026 (late): DeckOut 2.2.0 released and on this Mac; DeckOut Dev removed
+## Session Handover — 29/11/2026: DeckOut 2.3.0 released and on this Mac
 
 ### What was done
-- Knob lists fast-forwarded into `main`, pushed (37cb921..bd611ab), branch `knob-lists` deleted. After the owner's
-  deck check, New Preset on the N4 gives a fixed baseline (f1c2e5f); KI-018 (small volume steps, speaker-dependent);
-  the deferred review minors are BL-043. v2.2.0 published from 7052845 (run line below).
-- On the deck (DeckOut Dev, sample file): the conversion held; a 5-site list on knob 1 (29 turns, redraw median 4 ms)
-  and on knob 2 (turns both ways, presses and block taps opened the picks); owner: "working as it should".
+- `script-blocks` fast-forwarded into `main` and pushed (e4e1584..99770d7); v2.3.0 (script blocks, the weather,
+  m1ddc 1.3.3, block 4 volume in a new N4 preset) published from bee285c and installed on this Mac (run line below).
 
 ### Gotchas
 - A slow N4 looks like a broken build: at 12 Mbps every press is a babble error and a reset. Before any deck test
@@ -16,8 +13,8 @@
   `"~/Applications/DeckOut Dev.app/Contents/MacOS/DeckOut" --unregister`.
 
 ### Environment state
-- The signed DeckOut 2.2.0 runs the decks (run line below). DeckOut Dev removed (`make uninstall-dev`; `~/.deckout-dev`
-  in the Bin as `deckout-dev-2026-11-26`); the plan's workspace and the old `icons-dl/` deleted (owner's go).
+- The signed DeckOut 2.3.0 runs the decks (run line below); 2.2.0 is in the Bin as `DeckOut 2.2.0.app`. DeckOut Dev
+  removed (`make uninstall-dev`; `~/.deckout-dev` in the Bin as `deckout-dev-2026-11-29`).
 - Rollback copies to delete from 28/11/2026 (owner's go): the retired 1.0 plist and program,
   `~/.config/vsd.bak-2026-11-21`, `~/.config/vsd-dev`. Developer ID certificate expires 01/02/2027.
 
@@ -31,13 +28,13 @@
 1. Owner: New Preset on the N4 gives the baseline (delete it after); a keyboard-shortcut key still works
    (Accessibility after the re-register).
 2. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call.
-3. Script blocks (BL-029) built on `script-blocks` (29/11/2026): merge and push with a release; a signed build for this Mac.
 
 ## Current Status
-DeckOut 2.2.0 (Developer ID signed, notarised, released 26/11/2026; 2.1.0 earlier the same day, 2.0.0 on 21/11/2026)
-drives the TreasLin N3 and the MiraBox N4 from `/Applications` through its own agent, with its settings in
+DeckOut 2.3.0 (Developer ID signed, notarised, released 29/11/2026; 2.2.0 and 2.1.0 on 26/11/2026, 2.0.0 on
+21/11/2026) drives the TreasLin N3 and the MiraBox N4 from `/Applications` through its own agent, with its settings in
 `~/.deckout`; DeckOut Dev is removed and the 1.0 hand install retired. Tested on macOS 15
 on this Mac; the owner's second Mac (macOS 26) is next.
+29/11/2026 — Release 2.3.0 from bee285c (`script-blocks` fast-forwarded into `main`): `swift test` 294/294, watched; `make app` and `make app VARIANT=release` OK; `make signed VARIANT=release` (build 261129.211640), T-193 OK on the Developer ID build, `spctl` "Unnotarized Developer ID" before notarising; `make notarize` Accepted, stapled, `source=Notarized Developer ID`, sha256 d82086f2…; v2.3.0 published (no candidate), downloaded back with `gh`: same sha256, accepted with a quarantine flag set by hand; GitHub's README shows 2.3.0. This Mac: 2.2.0 (agent stopped) to the Bin, the downloaded image's app copied in (hand-set flag removed first), opened: the app registered the agent itself, which came up at 21:18:19 from `/Applications` (build 261129.211640, runs 1), copied `weather.10m.sh` into `~/.deckout/blocks/` and drew 14 of 14 on the N4. Not checked: the N3 (not plugged in), a weather block in the owner's own setup.
 29/11/2026 — Script blocks on `script-blocks` (b275688..0026e31, not merged, not released): `swift test` 294/294, watched twice (292, 293 before the last fixes); deck check with the owner on DeckOut Dev: the weather script copied in at start, London days (three cards like mock A), London °F, Istanbul hours, no city → test card, Hello (text), Flaky grey after its flag then the test card after a restart, a tap opening BBC Weather, the settings form; `weather.10m.sh "Paris, US"` live → Paris, Texas (4717560). DeckOut Dev removed afterwards (its window crashed once on the deleted bundle: the quit missed it).
 26/11/2026 — m1ddc 1.3.3 (BL-040) on `main` (not released): `make app` (build 261126.231411) built it with `-Werror`, T-107 OK; `swift test` 268/268, watched; LG pair at 85 %, back-to-back brightness reads: 1.3.3 599 of 600 right, none wrong, 1 failed with "Could not find a suitable external display." (exit 1; that lookup is 1.3.1's code, unchanged), the installed patched 1.3.1 400 of 400 right; `get input-alt` "no valid reply" (exit 1). Not checked: the About tab on screen.
 26/11/2026 — N4 baseline gains block 4 volume, on `main` (not built, not released): `swift test` 268/268, watched; T-211 and T-220 failed first (block 4 empty), T-220's first edit moved to block 3 (block 4 is now the baseline's).
@@ -67,25 +64,26 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 
 ## Completed
 
-### 29/11/2026 — An N4 strip block can show a script's output; the weather is the first, with a form for city, days or hours, °C or °F
+### 29/11/2026 — DeckOut 2.3.0: an N4 strip block can show a script's output; the weather is the first, with a form for city, days or hours, °C or °F
 - **Reference:** `docs/design/script_blocks.md` (✅ BUILT), `docs/reference/n4.md` (Script blocks), `docs/reference/app.md`
   (Editing), README (The weather, and blocks of your own); plan `docs/superpowers/plans/2026-11-29-script-blocks-weather.md`
-  (gitignored); T-221–T-246; BL-029 (done).
+  (gitignored); T-221–T-246; BL-029 (done); release v2.3.0.
 - **For a person:** in a strip block's Shows menu, Weather: City, Days/Hours, Celsius/Fahrenheit. Three blue cards like
   the mock (today and the next two days' highs, or now and the next two hours); grey when offline after a good
   reading; a TV test card when it never worked; a tap opens the city's BBC Weather page. Several blocks, several cities.
   Anyone can add a script to `~/.deckout/blocks/` (`name.10m.sh`, settings as `$1`, line 2 lists them for the form).
-  DeckOut itself still only pings; the weather script asks open-meteo.com every 10 minutes. Not released: 2.2.0 can't
-  read a config with a script block (README Updating says what to do before going back).
+  DeckOut itself still only pings; the weather script asks open-meteo.com every 10 minutes. 2.2.0 can't read a config
+  with a script block (README Updating says what to do before going back).
 - **Decision (owner, 29/11/2026):** scripts, not weather built into the app (BL-029); weather ships as the first script
   and the example to copy, kept simple; settings stored as one comma-separated string, entered through a form (radio
   buttons for the choices); no city name on the cards (mock A); always the BBC city page (small towns: set your own
   Tap); grey for offline. (CL calls:) scripts run in the agent's working folder, not `blocks/`; shipped scripts are
   replaced only by a higher `# version:`; a tap that can't run counts as no tap.
-- **Checked:** run line above. Built in 8 reviewed tasks by subagents; an opus whole-branch review ("with fixes": no
-  critical) and one fix wave; a Task 3 agent's `git stash` popped an old stash into the tree, cleaned up at the
-  owner's word (the stash kept). Left: the merge and push (with a release, so GitHub's README matches the download),
-  a signed build for this Mac.
+- **Decision (owner, 29/11/2026, release):** "merge … push … the full release spiel (signing ok) … replace local
+  copy": 2.3.0 (a block type 2.2.0 refuses), published without a candidate; this Mac replaced from the download.
+- **Checked:** the two 29/11 run lines above: the build, then the release and this Mac. Built in 8 reviewed tasks by
+  subagents; an opus whole-branch review ("with fixes": no critical) and one fix wave; a Task 3 agent's `git stash`
+  popped an old stash into the tree, cleaned up at the owner's word (the stash kept).
 
 ### 26/11/2026 — DeckOut carries m1ddc 1.3.3 as released; its read fix is upstream now, so no patch of our own
 - **Reference:** `Vendor/m1ddc/README.md`, `docs/REQUIREMENTS.md` (Known DDC/CI quirks; Dependency),
@@ -94,7 +92,7 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 - **For a person:** monitors behave as before: the 50 ms wait, the reply check and the retries DeckOut patched into
   1.3.1 are in m1ddc itself since 1.3.3. Settings → About says "m1ddc 1.3.3", not "(patched)"; the README and
   `SECURITY.md` no longer mention a patch. A hand install's Homebrew m1ddc (1.3.3 since 21/11/2026) reads as
-  reliably as the app's own. Not released: it ships with the next release.
+  reliably as the app's own. Released in 2.3.0.
 - **Decision (owner, 26/11/2026):** 1.3.3 now, rather than waiting for #83 (an LG 27UP85NP-W, whose every read 1.3.3
   rejects; open upstream) or carrying #83 as our own patch: the patched 1.3.1 rejects that monitor the same way, and
   no DeckOut user is known to have one, so no backlog line. Committed and pushed, no release.

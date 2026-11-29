@@ -52,6 +52,32 @@ import Testing
     #expect(fileProblems["3"] == "The app isn't there any more")
     chmod(path, 0o755)
     #expect(MissingFiles.scriptProblems(config, deck: .n4, scripts: scripts)["1"] == nil)
+    // The agent's own refusals show in the app, and Make Executable is offered only when it could work.
+    #expect(MissingFiles.canMakeExecutable(path) == false)               // already executable
+    chmod(path, 0o644)
+    #expect(MissingFiles.canMakeExecutable(path))
+    chmod(path, 0o664)                                                   // writable by the group
+    let groupProblem = try #require(MissingFiles.scriptProblems(config, deck: .n4, scripts: scripts)["1"])
+    #expect(groupProblem.contains("writable by other users") && groupProblem.contains("chmod 755"))
+    #expect(!MissingFiles.canMakeExecutable(path))
+    let target = folder.appendingPathComponent("real.txt").path
+    try Data("echo".utf8).write(to: URL(fileURLWithPath: target))
+    chmod(target, 0o644)
+    let link = folder.appendingPathComponent("linked.10m.sh").path
+    try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: target)
+    config.setStripBlock("4", StripBlockConfig(type: .script, script: "linked"))
+    let linked = [ScriptFile(name: "linked", path: link, interval: 600)]
+    #expect(MissingFiles.scriptProblems(config, deck: .n4, scripts: linked)["4"]?.contains("is a symlink") == true)
+    #expect(!MissingFiles.canMakeExecutable(link))
+    #expect(MissingFiles.makeExecutable(link) != nil)
+    #expect(chmod(target, 0o644) == 0 && access(target, X_OK) != 0)      // the target was left alone
+}
+
+@Test func theEveryNoteReadsWholeMinutesAndOddSeconds() {   // T-245
+    #expect(StripEditor.every(60) == "minute" && StripEditor.every(600) == "10 minutes")
+    #expect(StripEditor.every(90) == "90 seconds")
+    #expect(StripEditor.every(3600) == "hour" && StripEditor.every(7200) == "2 hours")
+    #expect(StripEditor.every(86_400) == "24 hours")
 }
 
 @MainActor @Test func aScriptOnlyProblemStillMarksTheBlock() throws {   // T-244

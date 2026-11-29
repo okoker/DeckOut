@@ -158,4 +158,7 @@ private func sampleConfig() throws -> AppConfig {
     #expect(ActionResolver.resolve(.stripTap("1"), deck: .n4, config: config(tap1: "none"), scriptLinks: links) == open)
     #expect([nil, "none", "key:"].allSatisfy { !block("weather", action: $0).hasOwnTap })
     #expect(block("weather", action: "key:cmd+r").hasOwnTap)
+    // An unfinished tap the app writes, or a bad one, can't run, so the link opens instead.
+    #expect(["app:", "url:https://", "open:", "script:", "shortcut:", "bogus", "url:ftp://x"].allSatisfy { !block("weather", action: $0).hasOwnTap })
+    #expect(["app:/System/Applications/Notes.app", "url:https://example.com", "shell:ls", "media_next"].allSatisfy { block("weather", action: $0).hasOwnTap })
 }

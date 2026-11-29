@@ -56,7 +56,11 @@ public enum MissingFiles {
         for (id, block) in config.n4?.strip ?? [:] where block.type == .script {
             let name = ScriptBlocks.split(block.script ?? "").name
             if let file = scripts.first(where: { $0.name == name }) {
-                if scriptProblem(file.path) == .notExecutable { problems[id] = "The script isn't executable" }
+                if let why = ConfigFile.securityProblem(at: file.path, as: .script) {
+                    problems[id] = "The agent won't run this script: " + why
+                } else if scriptProblem(file.path) == .notExecutable {
+                    problems[id] = "The script isn't executable"
+                }
             } else {
                 problems[id] = "The script isn't in the blocks folder"
             }
@@ -83,10 +87,17 @@ public enum MissingFiles {
         return FileManager.default.isExecutableFile(atPath: path) ? nil : .notExecutable
     }
 
+    /// Whether Make Executable is on offer for a block's script: it passes the agent's own checks (a regular file,
+    /// yours, not writable by others) and isn't executable yet. Never for a symlink: the change would land on its target.
+    public static func canMakeExecutable(_ path: String) -> Bool {
+        ConfigFile.securityProblem(at: path, as: .script) == nil && scriptProblem(path) == .notExecutable
+    }
+
     /// Adds the owner's execute bit (`chmod u+x`), when the person asks; nil when done, else why not, in words.
     public static func makeExecutable(_ path: String) -> String? {
         var st = stat()
-        guard stat(path, &st) == 0 else { return whyNotExecutable(errno) }
+        guard lstat(path, &st) == 0 else { return whyNotExecutable(errno) }
+        guard st.st_mode & S_IFMT != S_IFLNK else { return "The script is a symlink; DeckOut won't change what it points to." }
         return chmod(path, (st.st_mode & 0o7777) | S_IXUSR) == 0 ? nil : whyNotExecutable(errno)
     }
 

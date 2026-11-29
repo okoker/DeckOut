@@ -127,7 +127,12 @@ settings as `$1` and prints what the block should show:
   no colour is white.
 - **Columns**, up to four, drawn as cards: `12° | top=🌦️ label=SUN`. The figure is the text, `top=` sits above it and
   `label=` below it.
-- **`href=`** on a line sets the link a tap opens.
+- **`href=`** sets the link a tap opens. Put it on a line that shows something, like
+  `Done | color=green href=https://example.com`; on a line of its own it reads as an empty line or card.
+
+The script runs in the agent's own working folder, not `blocks/`; a script that needs its own folder can find it with
+`${0:A:h}` (zsh). Before running a script DeckOut checks that the `blocks/` folder and the script belong to you, aren't
+writable by anyone else, and aren't symlinks; otherwise the block shows the test card and the app says why.
 
 Copy `weather.10m.sh` as a start: it is short and has comments. When DeckOut starts it copies its own scripts into that
 folder if they aren't there, and replaces one only when the copy there has a lower `# version:` line than the one
@@ -217,6 +222,9 @@ Your settings stay, except coming from 2.0.0: it kept them in `~/.config/vsd`, w
 2.2 moves the knobs into each preset, which 2.1.0 can't read. Its first save keeps your file as it was, in
 `~/.deckout/config.json.before-2.2`. To go back to 2.1.0, put that copy back as `config.json` before opening 2.1.0
 (edits made since are lost).
+
+2.2.0 doesn't know script blocks and refuses the whole config file, so both decks stay blank. Before going back to
+2.2.0, set every script block to another kind (or Nothing); otherwise delete those blocks from `config.json` by hand.
 
 ## Removing
 

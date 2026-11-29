@@ -116,7 +116,7 @@ deck.
   stepped actions (`system_volume`, `display_brightness`, `zr7_volume`). A knob turn's step is its `rotate.step`
   (default 1) times the turn's direction.
 - **Strip block `type`:** `internet` (`host`, default `one.one.one.one`, also for an empty or blank one; `arrow_ms`, default 2, 0 or more; `timeout_s`, default 3, 0.1–60 — out-of-range numbers are refused at load),
-  `load`, `volume`, `picture` (shows `icon`), `empty`. A tap runs the block's `action`. An unknown type makes the whole
+  `load`, `volume`, `picture` (shows `icon`), `script` (a script's output, from `blocks/`; `script` is `name[:settings]`), `empty`. A tap runs the block's `action`; a script block with no tap of its own (no action, `none`, or one that can't run) opens the script's link. An unknown type makes the whole
   file invalid.
 - **`swipe.action`:** one action for a swipe on the strip; `next_preset` steps through the presets. **`lock_photo`:** shown across the N4 while the Mac is locked.
   Either a path (filled and centred) or `{ "path", "zoom", "offset_x", "offset_y" }`: `zoom` 1–10 on top of the fill

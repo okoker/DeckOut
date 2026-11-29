@@ -41,6 +41,10 @@ private func reset(_ folder: String, _ files: [String: String]) throws {
     #expect(ScriptBlocks.interval(fileName: "fast.30s.sh") == 60)    // never under a minute
     #expect(ScriptBlocks.interval(fileName: "weather.sh") == 60)
     #expect(ScriptBlocks.interval(fileName: "odd.ten.sh") == 60)
+    #expect(ScriptBlocks.interval(fileName: "slow.24h.sh") == 86_400 && ScriptBlocks.interval(fileName: "slow.25h.sh") == 86_400)
+    #expect(ScriptBlocks.interval(fileName: "slow.100000s.sh") == 86_400)
+    #expect(ScriptBlocks.interval(fileName: "x.10000000000000000h.sh") == 86_400)   // fits an Int, clamped
+    #expect(ScriptBlocks.interval(fileName: "x.99999999999999999999h.sh") == 60)    // doesn't fit: invalid
     #expect(ScriptBlocks.label("cpu-temp") == "CPU TEMP" && ScriptBlocks.title("weather") == "Weather")
     #expect(ScriptBlocks.title("cpu-temp") == "Cpu temp")
     let folder = try freshFolder()

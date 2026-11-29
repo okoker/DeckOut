@@ -364,10 +364,15 @@ public struct StripBlockConfig: Codable, Equatable {
     /// `script` blocks: the script's name, with its settings after a colon (`weather:London,days`).
     public var script: String?
 
-    /// Whether a tap does something of its own: an action is set, and it isn't "none" or an empty keyboard shortcut.
+    /// Whether a tap does something of its own: an action is set that can run. Not "none", an unfinished one the app
+    /// writes (an Open App or Open Website tap with nothing chosen yet, an empty keyboard shortcut) or a bad one.
     public var hasOwnTap: Bool {
         guard let action else { return false }
-        return action != "none" && action != "key:"
+        switch ActionKind.parse(action) {
+        case .none, .invalid: return false
+        case .key(let shortcut): return !shortcut.isEmpty
+        default: return true
+        }
     }
 
     /// The host an internet block pings when none is set, or an empty one is.
@@ -399,7 +404,8 @@ public struct StripBlockConfig: Codable, Equatable {
         action = try c.decodeIfPresent(String.self, forKey: .action)
         step = try c.decodeIfPresent(Int.self, forKey: .step)
         icon = try c.decodeIfPresent(String.self, forKey: .icon)
-        script = try c.decodeIfPresent(String.self, forKey: .script)
+        // `script` belongs to script blocks only: a stale one on another kind is dropped.
+        script = type == .script ? try c.decodeIfPresent(String.self, forKey: .script) : nil
         // An empty host (a Host field emptied before BL-013's fix saved one) pings the default, as a missing one does.
         let host = try c.decodeIfPresent(String.self, forKey: .host) ?? ""
         self.host = host.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.defaultHost : host

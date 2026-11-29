@@ -431,4 +431,7 @@ private let brightnessKnob = KnobConfig(rotate: KnobAction(action: "display_brig
     #expect(!String(decoding: try JSONEncoder().encode(picture), as: UTF8.self).contains("weather"))
     #expect(ScriptBlocks.split("weather:Paris, US,hours") == ("weather", "Paris, US,hours"))
     #expect(ScriptBlocks.split("weather") == ("weather", ""))
+    // A stale `script` on another kind of block is dropped on load.
+    let stale = #"{"decks":{"n4":{"brightness":50,"strip":{"1":{"type":"load","script":"weather"}}}}}"#
+    #expect(try AppConfig.parse(Data(stale.utf8)).n4?.strip["1"]?.script == nil)
 }

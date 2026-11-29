@@ -1,5 +1,8 @@
 import Foundation
 
+/// What a path is checked as: the config, a script in the blocks folder, or the blocks folder itself.
+public enum SecuredFile { case config, script, folder }
+
 /// The config file on disk: where it is, whether it is safe to read, reading it, and writing it.
 ///
 /// Reads refuse a file that is a symlink, owned by someone else, or writable by group or others: anyone who can
@@ -7,9 +10,6 @@ import Foundation
 /// `rename`), at mode 0600, and the first save keeps the file as it was in `<path>.before-app`, because the
 /// v1.0.0 daemon can't read the preset format and rolling back needs the old file; likewise `<path>.before-2.2` for
 /// 2.1.0, which can't read knobs in presets.
-/// What a path is checked as: the config, a script in the blocks folder, or the blocks folder itself.
-public enum SecuredFile { case config, script, folder }
-
 public enum ConfigFile {
 
     /// The copy the first save by 2.2 keeps of the file as it was (`<path>.before-2.2`): 2.1.0 can't read knobs in

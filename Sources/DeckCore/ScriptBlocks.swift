@@ -43,16 +43,16 @@ public enum ScriptBlocks {
     }
 
     /// How often a script runs, from `name.<n>{s,m,h}.<ext>`. No interval, or one that isn't a number and a unit,
-    /// gives a minute; nothing runs more often than that.
+    /// gives a minute; nothing runs more often than that, or less often than once a day.
     public static func interval(fileName: String) -> TimeInterval {
-        let minimum: TimeInterval = 60
+        let minimum: TimeInterval = 60, maximum: TimeInterval = 86_400
         let parts = fileName.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count >= 3, let unit = parts[1].last,
               let count = Int(parts[1].dropLast()), count > 0 else { return minimum }
         switch unit {
-        case "s": return max(minimum, TimeInterval(count))
-        case "m": return max(minimum, TimeInterval(count) * 60)
-        case "h": return max(minimum, TimeInterval(count) * 3600)
+        case "s": return min(maximum, max(minimum, TimeInterval(count)))
+        case "m": return min(maximum, max(minimum, TimeInterval(count) * 60))
+        case "h": return min(maximum, max(minimum, TimeInterval(count) * 3600))
         default: return minimum
         }
     }

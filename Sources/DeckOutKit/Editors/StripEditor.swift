@@ -103,10 +103,12 @@ struct StripEditor: View {
         if let hint { FieldNote(text: hint) }
         if let file {
             FieldNote(text: "From blocks/\((file.path as NSString).lastPathComponent), every \(Self.every(file.interval)).")
-            if MissingFiles.scriptProblem(file.path) == .notExecutable {
+            if let problem = model.scriptProblem(control.id) {
                 HStack(spacing: 8) {
-                    FieldNote(text: model.scriptProblem(control.id) ?? "The script isn't executable", warning: true)
-                    Button("Make Executable") { model.makeExecutable(file.path) }.controlSize(.small)
+                    FieldNote(text: problem, warning: true)
+                    if MissingFiles.canMakeExecutable(file.path) {
+                        Button("Make Executable") { model.makeExecutable(file.path) }.controlSize(.small)
+                    }
                 }
                 if let why = model.executableProblem { FieldNote(text: why, warning: true) }
             }
@@ -118,6 +120,7 @@ struct StripEditor: View {
     /// How often a script runs, in words: "minute", "10 minutes", "hour", "2 hours".
     static func every(_ interval: TimeInterval) -> String {
         let seconds = Int(interval)
+        if seconds % 60 != 0 { return "\(seconds) seconds" }
         if seconds % 3600 == 0 { let h = seconds / 3600; return h == 1 ? "hour" : "\(h) hours" }
         let m = max(1, seconds / 60)
         return m == 1 ? "minute" : "\(m) minutes"

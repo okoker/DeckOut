@@ -13,7 +13,7 @@ knob or strip block on a picture of your deck and pick what it does. Changes rea
 
 **Why bother?** These decks come with their makers' apps, and they are big: the smallest Mac download is 630 MB, for
 what amounts to "press button, do thing". I didn't want that much bloat on my Mac, and the one I ran used more CPU
-than I'd accept from something that runs all day. DeckOut is 7 MB installed. [More below](#why-deckout).
+than I'd accept from something that runs all day. DeckOut is 8 MB installed. [More below](#why-deckout).
 
 <p align="center">
   <picture>
@@ -179,7 +179,7 @@ everything you work on.
 |---|---|---|
 | VSD Craft 3.10 (VSDinside) | 822 MB | about 980 MB, 3,800+ files (measured for 1.0) |
 | Stream Dock 3.10 (MiraBox) | 630 MB | not measured |
-| **DeckOut 2.2.0** | **3.3 MB** | **7 MB, 13 files** |
+| **DeckOut 2.3.0** | **3.5 MB** | **8 MB, 14 files** |
 
 DeckOut is open source (MIT), signed with a Developer ID and notarised by Apple. It asks for no administrator
 password and installs no driver. Its daemon answers only the DeckOut app, checked by code signature. The only thing
@@ -192,7 +192,7 @@ macOS 15 (Sequoia) or later, on an Apple Silicon Mac. Tested on macOS 15.
 
 ## Install
 
-1. Download `DeckOut-2.2.0.dmg` from [Releases](https://github.com/okoker/DeckOut/releases/latest).
+1. Download `DeckOut-2.3.0.dmg` from [Releases](https://github.com/okoker/DeckOut/releases/latest).
 2. Open it and drag DeckOut onto Applications. DeckOut runs only from Applications: opened anywhere else, it asks to
    be moved there.
 3. Open DeckOut. macOS asks whether to open an app downloaded from the internet: Open. Then macOS shows "Background

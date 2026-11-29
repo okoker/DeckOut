@@ -238,6 +238,9 @@ A catalogue: what each test is and what it holds down. Run the suite with `swift
 | T-231 | `ScriptRunnerTests/scriptsRunOnTheirTimers` | Shown scripts start at once with their settings as the one argument, never twice at once; the next run is the file's interval after the end of a reading and a minute after a failure (with the first stderr line in the reason); a script off screen is not run, and back on screen while overdue it runs at once |
 | T-232 | `ScriptRunnerTests/unsafeOrMissingScriptsAreNotRun` | A missing script, a script or blocks folder writable by others, and a script that isn't executable each give a failed result and are never launched; a failed check is tried again a minute later |
 | T-233 | `ScriptRunnerTests/aRealScriptRunsAndIsCutOff` | The default launch runs a real script with its settings as the argument and delivers the reading on the main queue; a script past the cut-off fails with "timed out" |
+| T-234 | `AgentTests/twoWeatherBlocksShowTheirOwnCities` | Live images are kept per script and settings, not per block type: two weather blocks with different cities each show their own image, two with the same city share one, and a built-in block beside them keeps its own |
+| T-235 | `ScriptBlockDaemonTests/aScriptBlockGoesGreyThenTestCard` | A script's reading draws in colour; a failed run after it shows the same picture in black and white and keeps its link; a failed run with no reading shows the test card with the label from the name; a script with no result yet has no image (black) |
+| T-236 | `ActionResolverTests/aScriptBlockTapOpensItsLink` | A tap on a script block with no tap of its own (no action, `none`, or an unrecorded shortcut `key:`) opens its script's link with no step; the block's own Tap wins; no link does nothing |
 
 ## On the device
 Manual checks with the owner; each task's device check is recorded as a run line in `PROGRESS.md`.

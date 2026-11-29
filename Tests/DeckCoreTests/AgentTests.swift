@@ -61,7 +61,7 @@ import Testing
 
     let internet = Data([0xFF, 0xD8, 0x01]), volume = Data([0xFF, 0xD8, 0x04])
     let strip = await onMain { done in
-        agent.receiveLiveImages([.internet: internet, .volume: volume])
+        agent.receiveLiveImages([.strip(.internet): internet, .strip(.volume): volume])
         done(agent.liveStrip())
     }
     #expect(strip.images == ["1": internet, "3": internet, "4": volume])
@@ -91,7 +91,7 @@ import Testing
 
     let internet = Data([0xFF, 0xD8, 0x01]), load = Data([0xFF, 0xD8, 0x02]), volume = Data([0xFF, 0xD8, 0x04])
     let drawn = await onMain { done in
-        agent.receiveLiveImages([.internet: internet, .load: load, .volume: volume])
+        agent.receiveLiveImages([.strip(.internet): internet, .strip(.load): load, .strip(.volume): volume])
         done(agent.liveStrip())
     }
     #expect(drawn.images == ["1": internet, "2": load, "4": volume])
@@ -99,11 +99,34 @@ import Testing
 
     let louder = Data([0xFF, 0xD8, 0x05])
     let after = await onMain { done in
-        agent.receiveLiveImages([.volume: louder])
+        agent.receiveLiveImages([.strip(.volume): louder])
         done(agent.liveStrip())
     }
     #expect(after.images == ["1": internet, "2": load, "4": louder])
     #expect(pushes == 2)
+}
+
+@Test func twoWeatherBlocksShowTheirOwnCities() async throws {      // T-234
+    // Script blocks are keyed by their script and settings, not by type: two cities give two images, and two blocks
+    // with the same city share one.
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("deckcore-cities-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let path = folder.appendingPathComponent("config.json").path
+    try ConfigFile.save(AppConfig(n4: N4Section(
+        brightness: 50, swipe: nil, lockPhoto: nil,
+        presets: [N4Preset(name: "Work", keys: [:], strip: ["1": StripBlockConfig(type: .script, script: "weather:London"),
+                                                            "2": StripBlockConfig(type: .script, script: "weather:Paris"),
+                                                            "3": StripBlockConfig(type: .internet),
+                                                            "4": StripBlockConfig(type: .script, script: "weather:London")])],
+        activePreset: "Work")), to: path)
+    nonisolated(unsafe) let agent = Agent(configPath: path, environment: ShellEnvironment(fixed: ["PATH": "/usr/bin:/bin"]))
+
+    let london = Data([0xFF, 0xD8, 0x0A]), paris = Data([0xFF, 0xD8, 0x0B]), ping = Data([0xFF, 0xD8, 0x01])
+    let drawn = await onMain { done in
+        agent.receiveLiveImages([.script("weather:London"): london, .script("weather:Paris"): paris, .strip(.internet): ping])
+        done(agent.liveStrip())
+    }
+    #expect(drawn.images == ["1": london, "2": paris, "3": ping, "4": london])
 }
 
 @Test func restartExitsAfterTheReply() async {                       // T-104

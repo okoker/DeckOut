@@ -96,8 +96,12 @@ public final class Agent: AgentControl {
     private let log: (String) -> Void
     public var onStatusChange: (() -> Void)?
     public var onLiveStripChange: (() -> Void)?
-    /// The latest image of each live block type; `liveStrip()` maps them onto the live preset's blocks.
-    private var liveImages: [StripBlockType: Data] = [:]
+    /// The latest image of each live block (a built-in type, or a script with its settings); `liveStrip()` maps them
+    /// onto the live preset's blocks.
+    private var liveImages: [SlotContent: Data] = [:]
+    /// Where the scripts DeckOut ships are (`Contents/Resources/blocks` in the app); `start` copies them beside the
+    /// config. Nil: none.
+    private let shippedScripts: String?
     private let exitProcess: () -> Void
     /// Read once, at launch: a new app copied over the bundle must not change what this running agent reports.
     public let version: String
@@ -114,14 +118,15 @@ public final class Agent: AgentControl {
                             exit: @escaping () -> Void = { Darwin.exit(0) },
                             log: @escaping (String) -> Void = { print($0) }) {
         self.init(configPath: configPath, environment: environment, version: version, build: build, exit: exit,
-                  log: log, lockMonitor: LockMonitor())
+                  log: log, lockMonitor: LockMonitor(), shippedScripts: Bundle.main.resourcePath.map { $0 + "/blocks" })
     }
 
-    /// The same, with the lock state to use: tests pass one with a fixed answer.
+    /// The same, with the lock state to use (tests pass one with a fixed answer) and where the shipped scripts are.
     init(configPath: String, environment: ShellEnvironment = .init(), version: String = "dev", build: String = "dev",
          exit: @escaping () -> Void = { Darwin.exit(0) }, log: @escaping (String) -> Void = { print($0) },
-         lockMonitor: LockMonitor) {
+         lockMonitor: LockMonitor, shippedScripts: String? = nil) {
         self.configPath = configPath
+        self.shippedScripts = shippedScripts
         self.log = log
         self.exitProcess = exit
         self.environment = environment
@@ -136,16 +141,21 @@ public final class Agent: AgentControl {
         }
         config = startup.config
         configProblem = startup.problem
-        daemon = Daemon(config: startup.config, environment: environment, lockMonitor: lockMonitor)
+        // The config's path never changes, so neither does the blocks folder beside it.
+        let scripts = ScriptRunner(folder: ScriptBlocks.folder(forConfig: configPath), environment: environment)
+        daemon = Daemon(config: startup.config, environment: environment, lockMonitor: lockMonitor, scripts: scripts)
     }
 
-    /// Reads the shell environment and opens the decks. `showLockPhoto`: keep the N4's lock photo up
-    /// (`--show-lock-photo`).
+    /// Copies the shipped scripts into the blocks folder, reads the shell environment and opens the decks.
+    /// `showLockPhoto`: keep the N4's lock photo up (`--show-lock-photo`).
     public func start(showLockPhoto: Bool) {
         daemon.onDecksChanged = { [weak self] in self?.onStatusChange?() }
         daemon.onLiveImages = { [weak self] images in self?.receiveLiveImages(images) }
         daemon.onNextPreset = { [weak self] deck in self?.switchToNextPreset(deck) }
         daemon.onPicksChanged = { [weak self] in self?.picksChanged() }
+        if let shippedScripts {
+            ScriptBlocks.installShipped(from: shippedScripts, to: ScriptBlocks.folder(forConfig: configPath)).forEach(log)
+        }
         refreshEnvironment { _ in }
         daemon.start()
         if showLockPhoto { daemon.showLockPhoto(config.n4?.lockPhoto) }
@@ -215,7 +225,7 @@ public final class Agent: AgentControl {
     public func liveStrip() -> LiveStrip {
         var images: [String: Data] = [:]
         for (block, settings) in config.n4?.strip ?? [:] {
-            if let image = liveImages[settings.type] { images[block] = image }
+            if let image = liveImages[LayoutPlan.content(of: settings)] { images[block] = image }
         }
         return LiveStrip(images: images, picks: daemon.livePicks())
     }
@@ -225,9 +235,9 @@ public final class Agent: AgentControl {
         onLiveStripChange?()
     }
 
-    /// One redraw's new live block images, one per type (from the Daemon, on the main thread): the app hears one
-    /// change. Types not in it keep their last image.
-    func receiveLiveImages(_ images: [StripBlockType: Data]) {
+    /// One redraw's new live block images, one per built-in type or script value (from the Daemon, on the main
+    /// thread): the app hears one change. Those not in it keep their last image.
+    func receiveLiveImages(_ images: [SlotContent: Data]) {
         liveImages.merge(images) { _, new in new }
         onLiveStripChange?()
     }

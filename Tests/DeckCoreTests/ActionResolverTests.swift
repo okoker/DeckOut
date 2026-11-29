@@ -129,3 +129,33 @@ private func sampleConfig() throws -> AppConfig {
         }
     }
 }
+
+// MARK: - Script blocks
+
+@Test func aScriptBlockTapOpensItsLink() {                          // T-236
+    // A script block with no tap of its own (no action, "none", or a shortcut never recorded) opens its script's
+    // link; its own Tap wins; no link, nothing.
+    func block(_ script: String, action: String? = nil) -> StripBlockConfig {
+        StripBlockConfig(type: .script, action: action, script: script)
+    }
+    func config(tap1: String?) -> AppConfig {
+        AppConfig(n4: N4Section(brightness: 50, swipe: nil, lockPhoto: nil,
+                                presets: [N4Preset(name: "Work", keys: [:], strip: [
+                                    "1": block("weather:London", action: tap1),
+                                    "2": block("weather:London", action: "key:"),
+                                    "3": block("weather:London", action: "app:/System/Applications/Notes.app"),
+                                    "4": block("weather:Paris"),
+                                ])],
+                                activePreset: "Work"))
+    }
+    let c = config(tap1: nil)
+    let links = ["weather:London": URL(string: "https://www.bbc.co.uk/weather/2643743")!]
+    let open = ResolvedAction(action: "url:https://www.bbc.co.uk/weather/2643743", step: nil)
+    #expect(ActionResolver.resolve(.stripTap("1"), deck: .n4, config: c, scriptLinks: links) == open)
+    #expect(ActionResolver.resolve(.stripTap("2"), deck: .n4, config: c, scriptLinks: links) == open)
+    #expect(ActionResolver.resolve(.stripTap("3"), deck: .n4, config: c, scriptLinks: links)?.action == "app:/System/Applications/Notes.app")
+    #expect(ActionResolver.resolve(.stripTap("4"), deck: .n4, config: c, scriptLinks: links) == nil)
+    #expect(ActionResolver.resolve(.stripTap("1"), deck: .n4, config: config(tap1: "none"), scriptLinks: links) == open)
+    #expect([nil, "none", "key:"].allSatisfy { !block("weather", action: $0).hasOwnTap })
+    #expect(block("weather", action: "key:cmd+r").hasOwnTap)
+}

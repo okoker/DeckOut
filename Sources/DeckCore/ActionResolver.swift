@@ -1,5 +1,7 @@
 // Which action an input runs, and whether it may run while the Mac is locked.
 
+import Foundation
+
 /// An action string from the config (`shell:…`, `key:…`, `system_volume`, …) and its signed step: a knob turn's
 /// `step` times the turn's direction, or the `step` set on a key, knob press, strip block or swipe.
 struct ResolvedAction: Equatable {
@@ -10,8 +12,10 @@ struct ResolvedAction: Equatable {
 enum ActionResolver {
 
     /// The action `input` runs on `deck`, read from that deck's own config section.
-    /// Nil for releases, `none`, and controls with nothing configured.
-    static func resolve(_ input: DeckInput, deck: DeckKind, config: AppConfig) -> ResolvedAction? {
+    /// Nil for releases, `none`, and controls with nothing configured. A tap on a script block with no tap of its
+    /// own opens the link its script last gave (`scriptLinks`, by script value), and does nothing without one.
+    static func resolve(_ input: DeckInput, deck: DeckKind, config: AppConfig,
+                        scriptLinks: [String: URL] = [:]) -> ResolvedAction? {
         let keys: [String: ButtonConfig]
         let knobs: [String: KnobConfig]
         switch deck {
@@ -33,7 +37,12 @@ enum ActionResolver {
             resolved = knobs[knob].map { ResolvedAction(action: $0.press.action, step: $0.press.step) }
         case .stripTap(let block):
             let tapped = deck == .n4 ? config.n4?.strip[block] : nil
-            resolved = tapped?.action.map { ResolvedAction(action: $0, step: tapped?.step) }
+            if let tapped, tapped.type == .script, !tapped.hasOwnTap {
+                let link = tapped.script.flatMap { scriptLinks[$0] }
+                resolved = link.map { ResolvedAction(action: "url:" + $0.absoluteString, step: nil) }
+            } else {
+                resolved = tapped?.action.map { ResolvedAction(action: $0, step: tapped?.step) }
+            }
         case .swipe:
             resolved = deck == .n4 ? config.n4?.swipe.map { ResolvedAction(action: $0.action, step: $0.step) } : nil
         case .keyUp, .knobUp:

@@ -46,6 +46,21 @@ public final class Daemon {
         let memLevel: PressureLevel?
     }
 
+    /// Runs the scripts of the script blocks on screen (nil in tests that feed results by hand).
+    private let scripts: ScriptRunner?
+    /// Each script value's (`weather:London`) last result: a reading, the last reading after a failed run, or a
+    /// failure with no reading since the agent started. A script with no result yet has no entry.
+    private var scriptStates: [String: ScriptState] = [:]
+    /// The image of each entry in `scriptStates`, made once when its state changes. Both are written only by
+    /// `receive`.
+    private var scriptImages: [String: Data] = [:]
+
+    private enum ScriptState: Equatable {
+        case good(ScriptReading)
+        case stale(ScriptReading)
+        case broken
+    }
+
     /// Monitor brightness (DDC via `m1ddc`). One control lives across reloads: building it runs `m1ddc` to list the
     /// monitors, which can stall, so it is built off the main thread, and again only when `displays` changes.
     private var brightness: BrightnessControl?
@@ -55,12 +70,16 @@ public final class Daemon {
     /// The user's shell environment, shared with every dispatcher; `refresh` is the owner's business.
     private let environment: ShellEnvironment
 
-    /// `lockMonitor`: tests pass one with a fixed answer; the agent uses the session's.
-    init(config: AppConfig, environment: ShellEnvironment, lockMonitor: LockMonitor = LockMonitor()) {
+    /// `lockMonitor`: tests pass one with a fixed answer; the agent uses the session's. `scripts` runs the script
+    /// blocks' scripts; its results come to `receive`.
+    init(config: AppConfig, environment: ShellEnvironment, lockMonitor: LockMonitor = LockMonitor(),
+         scripts: ScriptRunner? = nil) {
         self.config = config
         self.environment = environment
         self.lockMonitor = lockMonitor
+        self.scripts = scripts
         self.dispatcher = ActionDispatcher(config: config, brightness: nil, environment: environment)
+        scripts?.onResult = { [weak self] script, result in self?.receive(script: script, result: result) }
     }
 
     /// True when the monitors to control differ (order included: it decides the cycle order). Nil and empty
@@ -71,9 +90,10 @@ public final class Daemon {
 
     /// Called after a deck connects or is removed.
     var onDecksChanged: (() -> Void)?
-    /// Called once per redraw with the images it made for live strip blocks, one per block type, whether they were
-    /// sent or already showing (the config app shows them in its drawing).
-    var onLiveImages: (([StripBlockType: Data]) -> Void)?
+    /// Called once per redraw with the images it made for live strip blocks, one per live content (a built-in block
+    /// type, or a script with its settings), whether they were sent or already showing (the config app shows them in
+    /// its drawing).
+    var onLiveImages: (([SlotContent: Data]) -> Void)?
     /// Called when a control set to `next_preset` is used (not while locked): the agent owns the file.
     var onNextPreset: ((DeckKind) -> Void)?
     /// Fires after a turn moves a list knob's pick (the agent tells the app, which draws the block above it).
@@ -110,7 +130,7 @@ public final class Daemon {
         volumeWatcher.onChange = { [weak self] percent, muted in
             print("Volume: \(percent.map { "\($0)%" } ?? "–")\(muted ? ", muted" : "")")
             self?.volumeReading = (percent, muted)
-            self?.redrawLive(.volume)
+            self?.redrawLive(.strip(.volume))
         }
         lockMonitor.onChange = { [weak self] locked in self?.lockChanged(locked) }
         lockMonitor.start()
@@ -188,12 +208,14 @@ public final class Daemon {
         }
     }
 
-    /// Every 5 s: keepalive to every deck, the lock re-check, then the periodic live-block readings.
+    /// Every 5 s: keepalive to every deck, the lock re-check, then the periodic live-block readings and the scripts
+    /// that are due.
     private func tick() {
         decks.connections.forEach { $0.keepalive() }
         lockMonitor.recheck()
         if loadActive { sampleLoad() }
         if latencyProbe != nil { measureLatency() }
+        scripts?.tick()
     }
 
     // MARK: - Decks
@@ -219,20 +241,25 @@ public final class Daemon {
     }
 
     /// Makes the image of every slot of the deck's layout plan (a black image where nothing is set; icons from the
-    /// cache, live blocks from their latest reading) and sends, in place, those that differ from what the deck
-    /// shows — every slot with `everySlot` — then one commit if any was sent. No clear, unless the model needs one.
+    /// cache, live blocks and script blocks from their latest reading, black without one) and sends, in place, those
+    /// that differ from what the deck shows — every slot with `everySlot` — then one commit if any was sent. No
+    /// clear, unless the model needs one.
     func drawAll(_ connection: DeckConnection, everySlot: Bool = false) {
         let started = Date()
         let model = connection.model
         let plan = LayoutPlan.slots(model: model, config: config, picks: picks)
         if model.clearsBeforeRedraw { connection.clearAll() }
         var images = slotImages.images(plan: plan, model: model)
-        var live: [StripBlockType: Data] = [:]
+        var live: [SlotContent: Data] = [:]
         for (slot, content) in plan.sorted(by: { $0.key < $1.key }) {
-            guard case .strip(let type) = content else { continue }
-            let jpeg = liveImage(type)
-            if let jpeg { live[type] = jpeg }
-            images[slot] = jpeg ?? LayoutPlan.blank(slot: slot, model: model)
+            switch content {
+            case .strip, .script:
+                let jpeg = liveImage(content)
+                if let jpeg { live[content] = jpeg }
+                images[slot] = jpeg ?? LayoutPlan.blank(slot: slot, model: model)
+            case .icon, .picture, .blank:
+                continue
+            }
         }
         let sent = connection.drawChanged(images, everySlot: everySlot)
         if !live.isEmpty { onLiveImages?(live) }
@@ -284,28 +311,31 @@ public final class Daemon {
 
     // MARK: - Live strip blocks
 
-    /// Live block types shown on any connected deck.
-    private func liveTypesShown() -> Set<StripBlockType> {
-        var shown = Set<StripBlockType>()
+    /// The live blocks (built-in types, and scripts with their settings) shown on any connected deck.
+    private func liveContentShown() -> Set<SlotContent> {
+        var shown = Set<SlotContent>()
         for connection in decks.connections {
-            for case .strip(let type) in LayoutPlan.slots(model: connection.model, config: config).values {
-                shown.insert(type)
+            for content in LayoutPlan.slots(model: connection.model, config: config).values {
+                switch content {
+                case .strip, .script: shown.insert(content)
+                case .icon, .picture, .blank: break
+                }
             }
         }
         return shown
     }
 
-    /// Runs the measurements something on screen needs and stops the rest.
+    /// Runs the measurements and scripts something on screen needs and stops the rest.
     private func updateLiveSources() {
-        let shown = livePaused ? [] : liveTypesShown()
-        if shown.contains(.volume) {
+        let shown = livePaused ? [] : liveContentShown()
+        if shown.contains(.strip(.volume)) {
             volumeWatcher.start()
         } else {
             volumeWatcher.stop()
             volumeReading = nil
         }
 
-        if shown.contains(.load), !loadActive {
+        if shown.contains(.strip(.load)), !loadActive {
             loadActive = true
             cpuTicks = SystemLoad.readTicks()
             loadReading = nil
@@ -317,13 +347,13 @@ public final class Daemon {
                     print("Load block running: CPU \(r.cpu.map(String.init) ?? "–")%, memory \(r.mem.map(String.init) ?? "–")% (\(r.memLevel.map { "\($0)" } ?? "–"))")
                 }
             }
-        } else if !shown.contains(.load), loadActive {
+        } else if !shown.contains(.strip(.load)), loadActive {
             loadActive = false
             cpuTicks = nil
             loadReading = nil
         }
 
-        if shown.contains(.internet), let block = internetBlock() {
+        if shown.contains(.strip(.internet)), let block = internetBlock() {
             if latencyProbe?.host != block.host || latencyProbe?.timeout != block.timeoutS {
                 latencyProbe = LatencyProbe(host: block.host, timeout: block.timeoutS)
                 latencyInFlightSince = nil
@@ -337,6 +367,11 @@ public final class Daemon {
             latencyPrevious = nil
             internetReading = nil
         }
+
+        // Results can come back at once (a failed check); `receive` only records and redraws.
+        var scriptsShown = Set<String>()
+        for case .script(let script) in shown { scriptsShown.insert(script) }
+        scripts?.show(scriptsShown)
     }
 
     /// The settings of the (first) internet block; every internet block shows the same reading.
@@ -378,7 +413,7 @@ public final class Daemon {
         }
         let changed = internetReading?.shown != reading.shown
         internetReading = reading
-        if changed { redrawLive(.internet) }
+        if changed { redrawLive(.strip(.internet)) }
     }
 
     /// One load reading; redraws the load blocks only when a figure changed.
@@ -390,33 +425,92 @@ public final class Daemon {
         let reading = LoadReading(cpu: cpu, mem: SystemLoad.memoryPercent(), memLevel: SystemLoad.pressureLevel())
         guard reading != loadReading else { return }
         loadReading = reading
-        redrawLive(.load)
+        redrawLive(.strip(.load))
     }
 
-    /// The image for a live block from its latest reading; nil until that block type is built.
-    private func liveImage(_ type: StripBlockType) -> Data? {
-        switch type {
-        case .volume:
+    /// The image for a live block from its latest reading: a built-in block's, or a script block's from its state.
+    /// Nil for a script with no result yet (it shows black), and for slots that aren't live.
+    func liveImage(_ content: SlotContent) -> Data? {
+        switch content {
+        case .strip(.volume):
             let reading = volumeReading ?? VolumeControl.current().map { (percent: Optional($0.percent), muted: $0.muted) }
             return StripRenderer.volume(percent: reading?.percent, muted: reading?.muted ?? false)
-        case .load:
+        case .strip(.load):
             let r = loadReading ?? LoadReading(cpu: nil, mem: SystemLoad.memoryPercent(), memLevel: SystemLoad.pressureLevel())
             return StripRenderer.load(cpu: r.cpu, mem: r.mem, memLevel: r.memLevel)
-        case .internet:
+        case .strip(.internet):
             let r = internetReading
             return StripRenderer.internet(ms: r?.ms, trend: r?.trend ?? .none, failed: r?.failed ?? false)
-        case .picture, .script, .empty:
+        case .script(let script):
+            return scriptImages[script]
+        case .strip, .icon, .picture, .blank:
             return nil
         }
     }
 
-    /// Redraws only the slots showing `type`, on every deck that shows it, and only where the image differs.
-    private func redrawLive(_ type: StripBlockType) {
-        guard !livePaused, let jpeg = liveImage(type) else { return }   // never over the lock photo
-        onLiveImages?([type: jpeg])
+    /// Redraws only the slots showing `content`, on every deck that shows it, and only where the image differs.
+    func redrawLive(_ content: SlotContent) {
+        guard !livePaused, let jpeg = liveImage(content) else { return }   // never over the lock photo
+        onLiveImages?([content: jpeg])
         for connection in decks.connections {
-            let slots = LayoutPlan.slots(model: connection.model, config: config).filter { $0.value == .strip(type) }
+            let slots = LayoutPlan.slots(model: connection.model, config: config).filter { $0.value == content }
             connection.drawChanged(slots.mapValues { _ in jpeg }, everySlot: false)
+        }
+    }
+
+    // MARK: - Script blocks
+
+    /// One run's result for a script value (from the runner, on the main thread): a reading shows in colour; a
+    /// failure after a reading keeps that reading in black and white, and with none, shows the test card. Logs when
+    /// the state changes kind, and redraws the script's blocks when their image changed. It never starts a run: the
+    /// runner may call it from inside `show` or `tick`.
+    func receive(script: String, result: ScriptResult) {
+        let old = scriptStates[script]
+        let new: ScriptState
+        switch (result, old) {
+        case (.reading(let reading), _):
+            new = .good(reading)
+        case (.failed, .good(let reading)?), (.failed, .stale(let reading)?):
+            new = .stale(reading)
+        case (.failed, .broken?), (.failed, nil):
+            new = .broken
+        }
+        if !Self.sameKind(old, new) {
+            switch result {
+            case .reading: print("Script \(script): reading")
+            case .failed(let reason): print("Script \(script): \(reason)")
+            }
+        }
+        guard new != old else { return }      // another failure, or the same reading: nothing changed
+        scriptStates[script] = new
+        let label = ScriptBlocks.label(ScriptBlocks.split(script).name)
+        let image: Data
+        switch new {
+        case .good(let reading): image = StripRenderer.script(reading, label: label)
+        case .stale(let reading): image = StripRenderer.blackAndWhite(StripRenderer.script(reading, label: label))
+        case .broken: image = StripRenderer.testCard(label: label)
+        }
+        guard image != scriptImages[script] else { return }
+        scriptImages[script] = image
+        redrawLive(.script(script))
+    }
+
+    /// The link each script value's last reading gave, kept while it is shown in black and white: a tap on a script
+    /// block with no tap of its own opens it.
+    func scriptLinks() -> [String: URL] {
+        scriptStates.compactMapValues { state in
+            switch state {
+            case .good(let reading), .stale(let reading): return reading.link
+            case .broken: return nil
+            }
+        }
+    }
+
+    /// Whether two states are the same kind (both readings, both offline, both broken, or both no result).
+    private static func sameKind(_ a: ScriptState?, _ b: ScriptState?) -> Bool {
+        switch (a, b) {
+        case (.good?, .good?), (.stale?, .stale?), (.broken?, .broken?), (nil, nil): return true
+        default: return false
         }
     }
 
@@ -437,7 +531,7 @@ public final class Daemon {
         case .keyDown, .stripTap, .swipe: lockMonitor.recheck()     // don't trust a stale "unlocked"
         default: break
         }
-        guard let resolved = ActionResolver.resolve(input, deck: kind, config: config) else {
+        guard let resolved = ActionResolver.resolve(input, deck: kind, config: config, scriptLinks: scriptLinks()) else {
             switch input {
             case .keyUp, .knobUp: break
             default: print("Input \(kind.rawValue) \(input) → nothing")

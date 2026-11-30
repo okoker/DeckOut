@@ -303,6 +303,7 @@ brightness actions log a warning.
 - **launchd safety**: The launchd plist MUST only manage this daemon's own process. No modification of other launchd jobs, plists, or system services. Use `LaunchAgents` (user-level), never `LaunchDaemons` (system-level)
 - **Shell command sandboxing**: `shell:` actions run with the user's normal permissions. The daemon itself requires no elevated privileges (no sudo, no root)
 - **Graceful failure**: If the device is not connected, the daemon waits quietly and retries. No error storms, no resource hogging, no interference with other USB devices
+- **Network**: DeckOut's own network use stays at two things a person turns on: an internet-latency strip block's ping (the agent) and the shipped weather script, when a block uses it (open-meteo.com). Scripts a person adds do what they do. The app itself never goes online: no fetching of website icons, from the site or from a favicon service. Icons come from the person (a downloadable icon pack may come later). Any further network access would blur "offline except latency and weather" for people reading what DeckOut does (owner, 30/11/2026)
 
 ## The App (DeckOut)
 How it works: `docs/reference/app.md`. Contracts:

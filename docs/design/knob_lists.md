@@ -27,7 +27,8 @@ of each preset**, like keys and strip blocks. The owner and a few friends use De
 
 ## Non-goals
 - **Fetching a website's icon** automatically: icons are chosen by hand, as for keys today (owner, 26/11/2026).
-  Deferred as BL-041.
+  Dropped (owner, 30/11/2026): DeckOut stays offline apart from latency and weather (`docs/REQUIREMENTS.md` →
+  Safety Constraints → Network).
 - **Lists on the N3**: it has no screen above its knobs. Its knobs still become per preset.
 - Lists on keys or strip blocks alone; a list's name or a position marker ("3 of 5") on the block; remembering the
   pick across a restart of the agent.
@@ -55,7 +56,7 @@ of each preset**, like keys and strip blocks. The owner and a few friends use De
   no error.
 - A list block quietly taking over the knob below it (dropped): the window would say volume while the knob scrolls.
 
-**Website icons** (owner, 26/11/2026): chosen by hand now (B); DeckOut fetching them is BL-041. A favicon service is
+**Website icons** (owner, 26/11/2026): chosen by hand now (B); DeckOut fetching them was dropped (owner, 30/11/2026). A favicon service is
 ruled out: it would learn the list of sites.
 
 ## Decided by the owner (26/11/2026)

@@ -13,10 +13,11 @@
   `"~/Applications/DeckOut Dev.app/Contents/MacOS/DeckOut" --unregister`.
 
 ### Environment state
-- The signed DeckOut 2.3.0 runs the decks (run line below); 2.2.0 is in the Bin as `DeckOut 2.2.0.app`. DeckOut Dev
-  removed (`make uninstall-dev`; `~/.deckout-dev` in the Bin as `deckout-dev-2026-11-29`).
-- Rollback copies to delete from 28/11/2026 (owner's go): the retired 1.0 plist and program,
-  `~/.config/vsd.bak-2026-11-21`, `~/.config/vsd-dev`. Developer ID certificate expires 01/02/2027.
+- The signed DeckOut 2.3.0 runs the decks (run line below). DeckOut Dev removed (`make uninstall-dev`). Deleted
+  29/11/2026 (owner's go): 2.2.0 and `~/.deckout-dev` from the Bin, the retired 1.0 plist and program
+  (`~/Library/Application Support/StreamDeckController`), `~/.config/vsd.bak-2026-11-21`, `~/.config/vsd-dev`, the
+  2.1.0 and 2.2.0 images in `build/`.
+- Developer ID certificate expires 01/02/2027.
 
 ### Still open, recorded only here
 - Plan 1 review minors: M1 `script:`/`shortcut:` killed at 30 s (owner's call); M6 `--show-lock-photo` ignores
@@ -25,16 +26,14 @@
   reconnecting at the lock screen shows its layout ≤5 s; an unplug mid-redraw logs up to 15 warnings.
 
 ### What's next
-1. Owner: New Preset on the N4 gives the baseline (delete it after); a keyboard-shortcut key still works
-   (Accessibility after the re-register).
-2. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call.
+1. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call.
 
 ## Current Status
 DeckOut 2.3.0 (Developer ID signed, notarised, released 29/11/2026; 2.2.0 and 2.1.0 on 26/11/2026, 2.0.0 on
 21/11/2026) drives the TreasLin N3 and the MiraBox N4 from `/Applications` through its own agent, with its settings in
-`~/.deckout`; DeckOut Dev is removed and the 1.0 hand install retired. Tested on macOS 15
+`~/.deckout`; DeckOut Dev and the 1.0 hand install are removed. Tested on macOS 15
 on this Mac; the owner's second Mac (macOS 26) is next.
-29/11/2026 — Release 2.3.0 from bee285c (`script-blocks` fast-forwarded into `main`): `swift test` 294/294, watched; `make app` and `make app VARIANT=release` OK; `make signed VARIANT=release` (build 261129.211640), T-193 OK on the Developer ID build, `spctl` "Unnotarized Developer ID" before notarising; `make notarize` Accepted, stapled, `source=Notarized Developer ID`, sha256 d82086f2…; v2.3.0 published (no candidate), downloaded back with `gh`: same sha256, accepted with a quarantine flag set by hand; GitHub's README shows 2.3.0. This Mac: 2.2.0 (agent stopped) to the Bin, the downloaded image's app copied in (hand-set flag removed first), opened: the app registered the agent itself, which came up at 21:18:19 from `/Applications` (build 261129.211640, runs 1), copied `weather.10m.sh` into `~/.deckout/blocks/` and drew 14 of 14 on the N4. Not checked: the N3 (not plugged in), a weather block in the owner's own setup.
+29/11/2026 — Release 2.3.0 from bee285c (`script-blocks` fast-forwarded into `main`): `swift test` 294/294, watched; `make app` and `make app VARIANT=release` OK; `make signed VARIANT=release` (build 261129.211640), T-193 OK on the Developer ID build, `spctl` "Unnotarized Developer ID" before notarising; `make notarize` Accepted, stapled, `source=Notarized Developer ID`, sha256 d82086f2…; v2.3.0 published (no candidate), downloaded back with `gh`: same sha256, accepted with a quarantine flag set by hand; GitHub's README shows 2.3.0. This Mac: 2.2.0 (agent stopped) to the Bin, the downloaded image's app copied in (hand-set flag removed first), opened: the app registered the agent itself, which came up at 21:18:19 from `/Applications` (build 261129.211640, runs 1), copied `weather.10m.sh` into `~/.deckout/blocks/` and drew 14 of 14 on the N4. Owner, after: the N3 drawn on 2.3.0, a keyboard-shortcut key works (Accessibility kept), New Preset on the N4 gives the baseline, a weather block in their own setup.
 29/11/2026 — Script blocks on `script-blocks` (b275688..0026e31, not merged, not released): `swift test` 294/294, watched twice (292, 293 before the last fixes); deck check with the owner on DeckOut Dev: the weather script copied in at start, London days (three cards like mock A), London °F, Istanbul hours, no city → test card, Hello (text), Flaky grey after its flag then the test card after a restart, a tap opening BBC Weather, the settings form; `weather.10m.sh "Paris, US"` live → Paris, Texas (4717560). DeckOut Dev removed afterwards (its window crashed once on the deleted bundle: the quit missed it).
 26/11/2026 — m1ddc 1.3.3 (BL-040) on `main` (not released): `make app` (build 261126.231411) built it with `-Werror`, T-107 OK; `swift test` 268/268, watched; LG pair at 85 %, back-to-back brightness reads: 1.3.3 599 of 600 right, none wrong, 1 failed with "Could not find a suitable external display." (exit 1; that lookup is 1.3.1's code, unchanged), the installed patched 1.3.1 400 of 400 right; `get input-alt` "no valid reply" (exit 1). Not checked: the About tab on screen.
 26/11/2026 — N4 baseline gains block 4 volume, on `main` (not built, not released): `swift test` 268/268, watched; T-211 and T-220 failed first (block 4 empty), T-220's first edit moved to block 3 (block 4 is now the baseline's).
@@ -106,7 +105,7 @@ on this Mac; the owner's second Mac (macOS 26) is next.
 - **Reference:** `docs/design/knob_lists.md`, `docs/REQUIREMENTS.md` (Structure; Knobs; Saving; Daemon Behaviour;
   Lock Behaviour), `docs/reference/n4.md` (Config; Knob lists), `docs/reference/app.md` (Editing: Knob lists; Presets),
   README; plan `docs/superpowers/plans/2026-11-26-deckout-knob-lists.md` (gitignored); T-195–T-220; release v2.2.0; BL-035 (fixed),
-  BL-041 (website icons, deferred).
+  website icons by hand (fetching them dropped 30/11/2026).
 - **For a person:** in DeckOut, a knob's Turn can be "Pick from a list": websites, apps, anything a key can do, each
   with its own icon. Turning the knob steps through them and the strip block above it shows the pick; pressing the
   knob or tapping the block opens it. Nothing while the Mac is locked. Knobs now belong to each preset: an existing
@@ -114,7 +113,7 @@ on this Mac; the owner's second Mac (macOS 26) is next.
   first) starts the same every time: knob 2 monitor brightness, knob 4 volume, block 1 latency, block 2 CPU / memory
   (tap: Activity Monitor), the rest empty (on `main` since: block 4 volume); an existing file is never changed. Duplicate copies all. The first save keeps `config.json.before-2.2` for going back.
 - **Decision (owner, 26/11/2026):** knobs per preset, each preset owning all its knobs (not a deck default with
-  overrides); the list lives on the knob, the block above only shows it; icons by hand, fetching them is BL-041;
+  overrides); the list lives on the knob, the block above only shows it; icons by hand (fetching them dropped 30/11/2026);
   going back to 2.1.0 with an N4-only file loses its knobs (accepted: one other user); the deck keeps its own pick
   while a list is edited. After the deck check: New Preset on the N4 gives a fixed baseline with nothing personal
   (ZR7 and the network script stay in the owner's file), not the live preset's built-in knobs, which would carry a knob

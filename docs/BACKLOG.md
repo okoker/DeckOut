@@ -15,15 +15,6 @@ Next free ID: BL-044
   without re-enumerating, its keys could show the deck's own logo until the next lock / unlock or replug. On
   `NSWorkspace.didWakeNotification`: re-run the start-up sequence, redraw, recheck the lock. Untested here — this Mac
   never system-sleeps. `Daemon.swift` (19/11/2026)
-- BL-041 [P2] [feature] A website's own icon, fetched by DeckOut. Today a key or knob-list item that opens a website
-  shows only an icon chosen by hand (picture, text or library symbol). The app would fetch the site's icon when the
-  address is set: the page's declared icons (prefer a large one such as `apple-touch-icon`), else `/favicon.ico`,
-  saved as a PNG in `icons/` like any other icon, never re-fetched by the agent. Trade-offs: the app starts going
-  online, which it doesn't today; it parses pages and decodes images from sites it doesn't control (size caps,
-  timeouts, ImageIO only, nothing executed); many sites offer only 16–32 px, blurry on a 176 × 112 block; some offer
-  none (fall back to a text tile). A favicon service (Google's, DuckDuckGo's), not the site itself, is ruled out:
-  it would learn the person's list of sites. Deferred from the knob lists design, which picks icons by hand
-  (`docs/design/knob_lists.md`). `IconRow.swift`, `IconFiles.swift` (owner, 26/11/2026)
 - BL-042 [P1] [bug] Both decks, on different USB ports, go out of whack around the same time. The owner suspects the
   agent and / or the app: earlier failures hit one deck at a time. Seen 26/11/2026 (times from the kernel log):
   - The N3 (dock port) dropped all afternoon under the signed 2.1.0 agent: "hardware connection lost" at 14:05, 14:33,

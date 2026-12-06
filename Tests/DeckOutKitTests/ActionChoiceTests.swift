@@ -25,7 +25,7 @@ import Testing
 
 @Test func menusFitTheControl() {   // T-125
     let turn = ActionChoice.menu(for: .knobTurn).flatMap { $0 }
-    #expect(turn == [.nothing, .volume, .monitorBrightness])
+    #expect(turn == [.nothing, .volume, .monitorBrightness, .keyboardShortcut])
     let key = ActionChoice.menu(for: .key).flatMap { $0 }
     #expect(key.contains(.volumeUp) && key.contains(.volumeDown) && key.contains(.openApp) && key.contains(.runCommand))
     #expect(!key.contains(.volume))

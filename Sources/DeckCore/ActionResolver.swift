@@ -32,7 +32,14 @@ enum ActionResolver {
         case .keyDown(let key):
             resolved = keys[key].map { ResolvedAction(action: $0.action, step: $0.step) }
         case .knobTurn(let knob, let sign):
-            resolved = knobs[knob].map { ResolvedAction(action: $0.rotate.action, step: ($0.rotate.step ?? 1) * sign) }
+            guard let rotate = knobs[knob]?.rotate else { return nil }
+            if rotate.action.hasPrefix("key:") {
+                let clockwise = String(rotate.action.dropFirst(4))
+                let keys = sign < 0 ? (rotate.counterclockwiseShortcut ?? clockwise) : clockwise
+                resolved = keys.isEmpty ? nil : ResolvedAction(action: "key:" + keys, step: nil)
+            } else {
+                resolved = ResolvedAction(action: rotate.action, step: (rotate.step ?? 1) * sign)
+            }
         case .knobDown(let knob):
             resolved = knobs[knob].map { ResolvedAction(action: $0.press.action, step: $0.press.step) }
         case .stripTap(let block):

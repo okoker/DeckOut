@@ -554,6 +554,8 @@ public struct KnobConfig: Codable, Equatable {
 }
 
 public struct KnobAction: Codable, Equatable {
+    /// For a key: rotation, nil repeats the clockwise shortcut (older configs); "" leaves this direction unassigned.
+    public var counterclockwiseShortcut: String?
     public var action: String
     public var step: Int?
 

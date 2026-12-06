@@ -144,3 +144,26 @@ private func listConfig(_ list: [ButtonConfig], strip: [String: StripBlockConfig
     }
     #expect(picks == [2, 0, 0])
 }
+
+@Test func knobShortcutsResolveByDirectionAfterReload() throws {
+    func config(left: String?) throws -> AppConfig {
+        var rotate = KnobAction(action: "key:cmd+z")
+        rotate.counterclockwiseShortcut = left
+        let knob = KnobConfig(rotate: rotate, press: KnobAction(action: "system_mute_toggle"))
+        let saved = try JSONEncoder().encode(knob)
+        let loaded = try JSONDecoder().decode(KnobConfig.self, from: saved)
+        let preset = N4Preset(name: "Work", keys: [:], strip: [:], knobs: ["knob_1": loaded])
+        return AppConfig(n4: N4Section(brightness: 50, swipe: nil, lockPhoto: nil,
+                                       presets: [preset], activePreset: "Work"))
+    }
+    func turn(_ sign: Int, in config: AppConfig) -> String? {
+        ActionResolver.resolve(.knobTurn("knob_1", sign), deck: .n4, config: config)?.action
+    }
+    let pair = try config(left: "cmd+shift+z")
+    #expect(turn(1, in: pair) == "key:cmd+z")
+    #expect(turn(-1, in: pair) == "key:cmd+shift+z")
+    let oneWay = try config(left: "")
+    #expect(turn(-1, in: oneWay) == nil)
+    let legacy = try config(left: nil)
+    #expect(turn(-1, in: legacy) == "key:cmd+z")
+}

@@ -18,6 +18,8 @@
   (`~/Library/Application Support/StreamDeckController`), `~/.config/vsd.bak-2026-11-21`, `~/.config/vsd-dev`, the
   2.1.0 and 2.2.0 images in `build/`.
 - Developer ID certificate expires 01/02/2027.
+- From 07/12/2026 11:00 the N3 is unplugged on purpose, and the N4 runs alone on the LG monitor port (BL-042
+  isolation run 1).
 
 ### Still open, recorded only here
 - Plan 1 review minors: M1 `script:`/`shortcut:` killed at 30 s (owner's call); M6 `--show-lock-photo` ignores
@@ -26,7 +28,8 @@
   reconnecting at the lock screen shows its layout ≤5 s; an unplug mid-redraw logs up to 15 warnings.
 
 ### What's next
-1. BL-042 control run (DeckOut stopped, decks plugged in for hours). Second Mac (macOS 26), macOS 27 call.
+1. BL-042 isolation runs: the N4 alone (from 07/12/2026), then the N4 straight into the Mac. Second Mac
+   (macOS 26), macOS 27 call.
 
 ## Current Status
 DeckOut 2.3.0 (Developer ID signed, notarised, released 29/11/2026; 2.2.0 and 2.1.0 on 26/11/2026, 2.0.0 on

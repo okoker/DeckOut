@@ -144,12 +144,11 @@ public enum ActionChoice: Equatable {
         }
     }
 
-    /// The pop-up's items in groups (a separator between groups). Knob turns pass a step to every action, so they
-    /// offer only the stepped ones; ZR7 is on no menu (a control already set to it shows it read-only).
+    /// The pop-up's items in groups (a separator between groups). Knob turns offer stepped actions and directional shortcuts; ZR7 is on no menu (a control already set to it shows it read-only).
     public static func menu(for slot: ControlSlot) -> [[Kind]] {
         switch slot {
         case .knobTurn:
-            return [[.nothing], [.volume, .monitorBrightness]]
+            return [[.nothing], [.volume, .monitorBrightness], [.keyboardShortcut]]
         case .key, .knobPress, .stripTap:
             return [[.nothing], [.openApp, .openWebsite, .openFile], [.keyboardShortcut, .runShortcut],
                     [.playPause, .nextTrack, .previousTrack], [.volumeUp, .volumeDown, .mute],

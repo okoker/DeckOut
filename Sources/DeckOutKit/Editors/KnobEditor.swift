@@ -25,14 +25,24 @@ struct KnobEditor: View {
                 ProblemNote(model: model, id: control.id, choice: .nothing)
                 listEditor(list)
             } else {
-                ActionFields(model: model, slot: .knobTurn, choice: turn) { model.setKnob(control.id, on: deck, turn: $0) }
+                if case .keyboardShortcut(let right) = turn {
+                    let left = model.config?.knob(deck, control.id)?.rotate.counterclockwiseShortcut ?? right
+                    shortcutRow("Turn right", keys: right) {
+                        model.setKnob(control.id, on: deck, turn: .keyboardShortcut($0), counterclockwiseShortcut: left)
+                    }
+                    shortcutRow("Turn left", keys: left) {
+                        model.setKnob(control.id, on: deck, counterclockwiseShortcut: $0)
+                    }
+                } else {
+                    ActionFields(model: model, slot: .knobTurn, choice: turn) { model.setKnob(control.id, on: deck, turn: $0) }
+                }
                 Divider().padding(.vertical, 2)
                 FieldRow("Press") {
                     ActionPicker(slot: .knobPress, choice: press) { model.setKnob(control.id, on: deck, press: $0) }
                 }
                 ActionFields(model: model, slot: .knobPress, choice: press) { model.setKnob(control.id, on: deck, press: $0) }
                 ProblemNote(model: model, id: control.id, choice: press)
-                if press.needsAccessibility { AccessibilityBanner(model: model) }
+                if press.needsAccessibility || turn.needsAccessibility { AccessibilityBanner(model: model) }
                 Divider().padding(.vertical, 2)
                 TestRow(choice: press) { await model.test(press) }
             }
@@ -41,6 +51,15 @@ struct KnobEditor: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Color(rgb: 0xFF3B30))
                 .disabled(model.config?.knob(deck, control.id) == nil)
+        }
+    }
+
+    private func shortcutRow(_ label: String, keys: String, change: @escaping (String) -> Void) -> some View {
+        FieldRow(label) {
+            HStack {
+                ShortcutRecorder(shortcut: keys, onRecord: change)
+                if !keys.isEmpty { Button("Clear") { change("") } }
+            }
         }
     }
 

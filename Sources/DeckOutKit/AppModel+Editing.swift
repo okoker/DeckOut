@@ -168,10 +168,18 @@ extension AppModel {
                 ActionChoice(action: knob?.press.action ?? "none", step: knob?.press.step))
     }
 
-    public func setKnob(_ id: String, on deck: DeckKind, turn: ActionChoice? = nil, press: ActionChoice? = nil) {
+    public func setKnob(_ id: String, on deck: DeckKind, turn: ActionChoice? = nil, press: ActionChoice? = nil,
+                        counterclockwiseShortcut: String? = nil) {
         store?.change("Change Knob") { config in
             let current = config.knob(deck, id)
-            let rotate = turn.map { KnobAction(action: $0.action, step: $0.step) } ?? current?.rotate ?? KnobAction(action: "none")
+            var rotate = turn.map { KnobAction(action: $0.action, step: $0.step) } ?? current?.rotate ?? KnobAction(action: "none")
+            if rotate.action.hasPrefix("key:") {
+                if let counterclockwiseShortcut {
+                    rotate.counterclockwiseShortcut = counterclockwiseShortcut
+                } else if turn != nil {
+                    rotate.counterclockwiseShortcut = ""
+                }
+            }
             let pressed = press.map { KnobAction(action: $0.action, step: $0.step) } ?? current?.press ?? KnobAction(action: "none")
             config.setKnob(deck, id, rotate.action == "none" && pressed.action == "none"
                            ? nil : KnobConfig(rotate: rotate, press: pressed))
